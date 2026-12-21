@@ -1,8 +1,8 @@
 // Sample partner stores for the test app. Names and prices are made up.
 
 export const CATEGORIES = [
-  { id: 'all', name: 'الكل', icon: 'apps', fg: '#2A63E8', bg: '#E4EBFC' },
-  { id: 'tech', name: 'إلكترونيات', icon: 'phone-portrait', fg: '#2A63E8', bg: '#E4EBFC' },
+  { id: 'all', name: 'الكل', icon: 'apps', fg: '#1A9DC0', bg: '#DDF2F7' },
+  { id: 'tech', name: 'إلكترونيات', icon: 'phone-portrait', fg: '#1A9DC0', bg: '#DDF2F7' },
   { id: 'fashion', name: 'أزياء', icon: 'shirt', fg: '#B4235A', bg: '#FCE6EE' },
   { id: 'home', name: 'المنزل', icon: 'home', fg: '#15784A', bg: '#E1F3E8' },
   { id: 'beauty', name: 'عطور وتجميل', icon: 'flower', fg: '#7A3FC2', bg: '#F1E7FD' },
@@ -72,4 +72,11 @@ export const DEALS = [
   { store: 'anaqa', product: 'p1', off: 15, ends: 22 * 36e5 },
   { store: 'oud', product: 'p1', off: 25, ends: 23.9 * 36e5 },
   { store: 'sport-zone', product: 'p1', off: 10, ends: 21 * 36e5 },
+];
+
+// Group-buying deals: the discount applies once `target` people have joined.
+export const GROUP_DEALS = [
+  { id: 'g1', store: 'tech-plus', product: 'p3', off: 15, target: 5 },
+  { id: 'g2', store: 'bayt', product: 'p4', off: 12, target: 4 },
+  { id: 'g3', store: 'sport-zone', product: 'p2', off: 18, target: 6 },
 ];

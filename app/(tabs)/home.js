@@ -10,10 +10,12 @@ import { LIMITS } from '../../src/domain/plans';
 import OrderCard from '../../src/components/OrderCard';
 import CardFace from '../../src/components/CardFace';
 import RiskBanner from '../../src/components/RiskBanner';
+import { RankBadge } from '../../src/components/Rank';
+import { ROWDIR, CHEV } from '../../src/i18n';
 
 export default function Home() {
   const router = useRouter();
-  const { state, today, risk, limits } = useStore();
+  const { state, today, risk, limits, trust } = useStore();
   const orders = state.orders;
   const active = orders.filter((o) => !isDone(o));
   const upcoming = active
@@ -25,15 +27,18 @@ export default function Home() {
   const usedLong = outstanding(orders, 'long');
 
   return (
-    <Screen>
-      <Header style={{ paddingBottom: 26, gap: 2 }}>
-        <Row style={{ justifyContent: 'space-between', marginBottom: 14 }}>
-          <View>
-            <T size={14} color={C.onBlue}>أهلًا</T>
-            <T w="b" size={22} color={C.white}>{state.user?.name}</T>
-          </View>
-          <Mark size={36} light />
-        </Row>
+    <Screen tabs>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <View>
+          <T size={15} color={C.mut}>أهلًا</T>
+          <Row gap={8}>
+            <T w="b" size={24}>{state.user?.name}</T>
+            <RankBadge trust={trust} size="s" />
+          </Row>
+        </View>
+        <Mark size={34} />
+      </Row>
+      <Header style={{ gap: 2 }}>
         <T color={C.onBlue} size={14}>القسط القادم</T>
         {next ? (
           <>
@@ -64,38 +69,55 @@ export default function Home() {
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Card tone="blue">
           <Row gap={14}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="qr-code" size={24} color={C.blue} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="s" size={17} color={C.white}>امسح رمز الدفع</T>
               <T size={14} color={C.onBlue}>من صفحة الدفع في المتجر</T>
             </View>
-            <Ionicons name="chevron-back" size={20} color={C.white} />
+            <Ionicons name={CHEV()} size={20} color={C.white} />
           </Row>
         </Card>
       </Pressable>
+
+      <View style={{ flexDirection: ROWDIR(), gap: 8 }}>
+        {[
+          ['medal', trust.name, 'سلّم الثقة', trust.color, trust.bg, '/account/trust'],
+          ['people', 'الجمعية', 'ادخار بلا فوائد', '#7A3FC2', '#F1E7FD', '/jamiya'],
+          ['cart', 'شراء جماعي', 'خصم للمجموعة', C.blue, C.blueSoft, '/group/g1'],
+          ['heart', 'الصدقة', state.charity?.on ? fmt(state.charity.total) : 'قرّب قسطك', '#15784A', '#E1F3E8', '/account/charity'],
+        ].map(([icon, t, sub, fg, bg, to]) => (
+          <Pressable key={to} onPress={() => router.push(to)} style={({ pressed }) => ({ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 4, opacity: pressed ? 0.8 : 1 })}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={icon} size={20} color={fg} />
+            </View>
+            <T w="s" size={13} center numberOfLines={1}>{t}</T>
+            <T size={10} color={C.mut} center numberOfLines={1}>{sub}</T>
+          </Pressable>
+        ))}
+      </View>
 
       <Pressable onPress={() => router.push('/card')} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
         {state.card?.issued ? (
           <View style={{ gap: 8 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <T w="b" size={17}>بطاقتي</T>
-              <Row gap={4}><T w="s" size={14} color={C.blue}>إدارة البطاقة</T><Ionicons name="chevron-back" size={16} color={C.blue} /></Row>
+              <Row gap={4}><T w="s" size={14} color={C.blue}>إدارة البطاقة</T><Ionicons name={CHEV()} size={16} color={C.blue} /></Row>
             </Row>
-            <CardFace last4={state.card.last4} expiry={state.card.expiry} name={state.user?.name} frozen={state.card.frozen || risk.restricted} badge={risk.restricted ? 'موقوفة' : 'مجمّدة'} plan />
+            <CardFace last4={state.card.last4} expiry={state.card.expiry} name={state.user?.name} frozen={state.card.frozen || risk.restricted} badge={risk.restricted ? 'موقوفة' : 'مجمّدة'} plan platinum={trust.id === 'diamond'} />
           </View>
         ) : (
           <Card>
             <Row gap={14}>
-              <View style={{ width: 64, height: 42, borderRadius: 8, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 64, height: 42, borderRadius: 8, backgroundColor: C.blueDeep, alignItems: 'center', justifyContent: 'center' }}>
                 <Mark size={22} light />
               </View>
               <View style={{ flex: 1 }}>
                 <T w="s" size={16}>بطاقة Pay leeway</T>
                 <T size={13} color={C.mut}>أضفها لـ Apple Wallet وقسّط مشترياتك من أي محل</T>
               </View>
-              <Ionicons name="chevron-back" size={20} color={C.mut} />
+              <Ionicons name={CHEV()} size={20} color={C.mut} />
             </Row>
           </Card>
         )}

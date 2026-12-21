@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Button, Card, Logo, Row } from '../src/ui';
 import { C, F } from '../src/theme';
 import { useStore } from '../src/store';
+import { tr } from '../src/i18n';
 
 const POINTS = [
   ['shield-checkmark', 'بلا فوائد ولا غرامات تأخير', 'المبلغ الذي توافق عليه اليوم لا يزيد ريالًا واحدًا.'],
@@ -72,7 +73,7 @@ export default function Onboarding() {
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.blue }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Screen>
           <Header title="تسجيل الدخول عبر نفاذ" sub="نتحقق من هويتك عبر النفاذ الوطني الموحد. في هذه النسخة التجريبية تتم محاكاة الخطوة فقط." onBack={() => setStep('welcome')} />
-          <Field label="الاسم" value={name} onChangeText={setName} placeholder="مثال: محمد أحمد" />
+          <Field label="الاسم" value={name} onChangeText={setName} placeholder={tr("مثال: محمد أحمد")} />
           <Field label="رقم الهوية أو الإقامة" value={nid} onChangeText={(v) => setNid(v.replace(/\D/g, '').slice(0, 10))} placeholder="1xxxxxxxxx" keyboardType="number-pad" ltr />
           {!!err && <T color={C.bad} size={14}>{err}</T>}
           <Button title="متابعة إلى نفاذ" onPress={next} />
@@ -85,7 +86,7 @@ export default function Onboarding() {
     <Screen blue style={{ paddingTop: 50, gap: 18 }}>
       <T w="b" size={24} color={C.white} center>افتح تطبيق نفاذ</T>
       <T color={C.onBlue} center>اختر الرقم الظاهر أدناه في تطبيق نفاذ لتأكيد دخولك</T>
-      <View style={{ alignSelf: 'center', width: 150, height: 150, borderRadius: 75, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginVertical: 10 }}>
+      <View style={{ alignSelf: 'center', width: 150, height: 150, borderRadius: 75, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginVertical: 10 }}>
         <T w="b" size={60} color={C.blue} center>{code}</T>
       </View>
       <T size={14} color={C.onBlue} center>{waiting ? 'بانتظار موافقتك في نفاذ…' : 'محاكاة: اضغط الزر كأنك وافقت في نفاذ'}</T>
@@ -102,7 +103,7 @@ function Field({ label, ltr, ...props }) {
       <TextInput
         {...props}
         placeholderTextColor="#9A9FAD"
-        style={{ minHeight: 52, borderRadius: 14, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 17, fontFamily: F.r, color: C.ink, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl' }}
+        style={{ minHeight: 52, borderRadius: 14, backgroundColor: C.card, paddingHorizontal: 14, fontSize: 17, fontFamily: F.r, color: C.ink, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl' }}
       />
     </View>
   );

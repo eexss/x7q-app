@@ -44,7 +44,7 @@ export default function Orders() {
   };
 
   return (
-    <Screen>
+    <Screen tabs>
       <Header title="أقساطي" sub={`المتبقي عليك ${fmt(allLeft)}`} />
       <Segments options={[['payments', 'الدفعات'], ['orders', 'الطلبات']]} value={view} onChange={setView} />
 
@@ -81,9 +81,9 @@ export default function Orders() {
           {upcoming.map((x) => {
             const d = daysBetween(today, x.inst.due);
             const st = instStatus(x.inst, today);
-            const chip = st === 'overdue' ? [`متأخر ${-d} يوم`, C.bad, C.badSoft] : st === 'due' ? ['مستحق اليوم', C.warn, C.warnSoft] : [`${d} يوم متبقي`, C.mut, '#EDF0F7'];
+            const chip = st === 'overdue' ? [`متأخر ${-d} يوم`, C.bad, C.badSoft] : st === 'due' ? ['مستحق اليوم', C.warn, C.warnSoft] : [`${d} يوم متبقي`, C.mut, C.chip];
             return (
-              <View key={x.o.id} style={[{ backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
+              <View key={x.o.id} style={[{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T w="s" color={C.mut}>الدفعة {ORDINAL[x.i] || x.i + 1}</T>
                   <Row gap={4} style={{ backgroundColor: chip[2], borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>

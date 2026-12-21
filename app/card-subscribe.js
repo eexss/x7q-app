@@ -12,13 +12,15 @@ import { useStore } from '../src/store';
 import { fmt, dateAr } from '../src/format';
 import { confirmWithDevice } from '../src/auth';
 import { CARD_PLANS, CARD_PERKS } from '../src/data/cardPlans';
+import { cardPrice } from '../src/domain/features';
 
 const STEPS = ['الباقة', 'بياناتك', 'الدفع'];
 const METHOD_NAME = { mada: 'مدى', visa: 'فيزا', mastercard: 'ماستركارد', applepay: 'Apple Pay' };
 
 export default function Subscribe() {
   const router = useRouter();
-  const { state, risk, issueCard, updateUser, setCard } = useStore();
+  const { state, risk, trust, issueCard, updateUser, setCard } = useStore();
+  const platinum = trust.id === 'diamond';
   const u = state.user || {};
   const [step, setStep] = useState(0); // 0..2, then 'processing', 'reveal'
   const [planId, setPlanId] = useState('monthly');
@@ -56,10 +58,10 @@ export default function Subscribe() {
     setErr('');
     if (!methodId) return setErr('أضف طريقة دفع من حسابك أولًا');
     if (!terms) return setErr('وافق على شروط الاشتراك للمتابعة');
-    if (!(await confirmWithDevice(`الاشتراك ودفع ${fmt(plan.price)}`))) return;
+    if (!(await confirmWithDevice(platinum ? 'إصدار البطاقة البلاتينية' : `الاشتراك ودفع ${fmt(plan.price)}`))) return;
     setStep('processing');
     await new Promise((r) => setTimeout(r, 1800));
-    issueCard({ plan: plan.id, price: plan.price, methodId });
+    issueCard({ plan: plan.id, price: cardPrice(plan, trust), methodId });
     setStep('reveal');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
@@ -77,7 +79,7 @@ export default function Subscribe() {
   if (step === 'reveal') {
     const card = state.card || {};
     return (
-      <Reveal
+      <Reveal platinum={platinum}
         card={card}
         name={u.name}
         plan={plan}
@@ -116,7 +118,7 @@ export default function Subscribe() {
                     </View>
                   </Row>
                   <View>
-                    <T w="b" size={20} color={on ? C.white : C.blue}>{fmt(p.price)}</T>
+                    <T w="b" size={20} color={on ? C.white : platinum ? C.ok : C.blue}>{platinum ? 'مجانًا' : fmt(p.price)}</T>
                     <T size={12} color={on ? C.onBlue : C.mut}>{p.per}</T>
                   </View>
                 </Row>
@@ -176,7 +178,7 @@ export default function Subscribe() {
           <Card>
             <T w="s">ملخص الاشتراك</T>
             <Line k="الباقة" v={plan.name} />
-            <Line k="الرسوم" v={`${fmt(plan.price)} ${plan.per}`} />
+            <Line k="الرسوم" v={platinum ? 'مجانًا — رتبة ماسي' : `${fmt(plan.price)} ${plan.per}`} />
             <Line k="التجديد" v="تلقائي، ويمكنك الإلغاء متى شئت" />
             <Divider />
             <Row gap={8} style={{ alignItems: 'flex-start' }}>
@@ -186,7 +188,7 @@ export default function Subscribe() {
           </Card>
           <Check on={terms} onPress={() => setTerms(!terms)} text="قرأت شروط اشتراك البطاقة وأوافق عليها" link={() => router.push('/account/sharia?tab=terms')} />
           {!!err && <T color={C.bad} size={14}>{err}</T>}
-          <Button title={`اشترك وادفع ${fmt(plan.price)}`} onPress={pay} />
+          <Button title={platinum ? 'احصل على بطاقتك البلاتينية مجانًا' : `اشترك وادفع ${fmt(plan.price)}`} onPress={pay} />
           <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال</T>
         </>
       )}
@@ -195,7 +197,7 @@ export default function Subscribe() {
 }
 
 // The finale: the card flips in, a light sweeps across it, then the wallet button appears beneath it.
-function Reveal({ card, name, plan, onWallet, onDone, wallet }) {
+function Reveal({ card, name, plan, platinum, onWallet, onDone, wallet }) {
   const flip = useRef(new Animated.Value(0)).current;
   const sweep = useRef(new Animated.Value(0)).current;
   const rest = useRef(new Animated.Value(0)).current;
@@ -215,14 +217,14 @@ function Reveal({ card, name, plan, onWallet, onDone, wallet }) {
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Ionicons name="sparkles" size={30} color="#E8C772" />
         <T w="b" size={26} color={C.white} center>مبروك! بطاقتك جاهزة</T>
-        <T color={C.onBlue} center>اشتراك {plan?.name} · قسّط في أي محل بلا زيادة</T>
+        <T color={C.onBlue} center>{platinum ? 'البطاقة البلاتينية مجانًا لرتبتك الماسية' : `اشتراك ${plan?.name} · قسّط في أي محل بلا زيادة`}</T>
       </View>
 
       <View style={{ paddingHorizontal: 6 }}>
         <View style={{ position: 'absolute', left: 30, right: 30, top: 30, bottom: -10, borderRadius: 30, backgroundColor: 'rgba(232,199,114,0.25)' }} />
         <Animated.View style={{ transform: [{ perspective: 900 }, { rotateY }, { scale }] }}>
           <View style={{ borderRadius: 22, overflow: 'hidden' }}>
-            <CardFace last4={card.last4} expiry={card.expiry} name={name} plan />
+            <CardFace last4={card.last4} expiry={card.expiry} name={name} plan platinum={platinum} />
             <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -60, bottom: -60, width: 70, backgroundColor: 'rgba(255,255,255,0.28)', transform: [{ translateX: sweepX }, { rotate: '20deg' }] }} />
           </View>
         </Animated.View>
@@ -269,7 +271,7 @@ function Field({ label, ...props }) {
     <View style={{ gap: 6 }}>
       <T w="m" size={14} color={C.mut}>{label}</T>
       <TextInput {...props} placeholderTextColor="#9A9FAD"
-        style={{ minHeight: 52, borderRadius: 14, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: 'left', writingDirection: 'ltr' }} />
+        style={{ minHeight: 52, borderRadius: 14, backgroundColor: C.card, paddingHorizontal: 14, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: 'left', writingDirection: 'ltr' }} />
     </View>
   );
 }

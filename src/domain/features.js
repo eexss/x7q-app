@@ -1,0 +1,79 @@
+import { addMonths, onPayDay } from './dates.js';
+import { toH, fromH } from './money.js';
+
+export { onPayDay };
+
+// --- Salary day ---------------------------------------------------------------
+// Move every unpaid installment to the next salary day on or after its date. Amounts never change.
+export function alignToPayDay(order, payDay) {
+  return { ...order, installments: order.installments.map((i) => (i.paid ? i : { ...i, due: onPayDay(i.due, payDay) })) };
+}
+
+// --- Affordability --------------------------------------------------------------
+export const AFFORD_WARN = 0.2;   // warn when monthly installments reach 20% of income
+export const AFFORD_BLOCK = 0.33; // stop the purchase above 33%
+
+// What the customer pays a month across purchases that are not finished: each order's next installment.
+export function monthlyLoad(orders) {
+  return fromH(orders.reduce((s, o) => {
+    const next = o.installments.find((i) => !i.paid);
+    return s + (next ? toH(next.amount) : 0);
+  }, 0));
+}
+
+export function affordability(orders, income, newMonthly) {
+  const current = monthlyLoad(orders);
+  if (!income || income <= 0) return { level: 'unknown', ratio: null, current, after: fromH(toH(current) + toH(newMonthly)) };
+  const after = fromH(toH(current) + toH(newMonthly));
+  const ratio = Math.round((after / income) * 1000) / 1000;
+  const level = ratio > AFFORD_BLOCK ? 'block' : ratio >= AFFORD_WARN ? 'warn' : 'ok';
+  return { level, ratio, current, after };
+}
+
+// --- Trust ladder ---------------------------------------------------------------
+export const LEVELS = [
+  { id: 'bronze', name: 'برونزي', min: 0, factor: 1, color: '#A0612B', bg: '#F6E7D8' },
+  { id: 'silver', name: 'فضي', min: 4, factor: 1.15, color: '#5F6B7D', bg: '#E8ECF2' },
+  { id: 'gold', name: 'ذهبي', min: 10, factor: 1.3, color: '#A27A12', bg: '#FBF0CF' },
+  { id: 'diamond', name: 'ماسي', min: 20, factor: 1.5, color: '#1A9DC0', bg: '#DDF2F7' },
+];
+
+// What each level unlocks. The top level gets the Platinum card with no subscription fee.
+export const LEVEL_PERKS = {
+  bronze: ['الحد الأساسي', 'خطط 4 دفعات و6 و12 شهرًا'],
+  silver: ['حد أعلى بـ 15%', 'أولوية في العروض الحصرية'],
+  gold: ['حد أعلى بـ 30%', 'شحن مجاني لدى متاجر مختارة', 'دعم بأولوية'],
+  diamond: ['حد أعلى بـ 50%', 'بطاقة Pay leeway البلاتينية مجانًا', 'مدير علاقة خاص'],
+};
+
+// Counts installments paid on or before their date, leaving out the payment made at checkout.
+// `bonus` adds on-time payments (used by the test tools).
+export function trustLevel(orders, bonus = 0) {
+  const extra = Number.isFinite(bonus) ? bonus : 0;
+  const onTime = extra + orders.reduce((n, o) => n + o.installments.filter((i, k) => k > 0 && i.paid && i.paidAt <= i.due).length, 0);
+  let level = LEVELS[0];
+  for (const l of LEVELS) if (onTime >= l.min) level = l;
+  const next = LEVELS[LEVELS.indexOf(level) + 1] || null;
+  return { ...level, onTime, next, toNext: next ? next.min - onTime : 0 };
+}
+
+// Card subscription price for a member: free at the top level.
+export const cardPrice = (plan, trust) => (trust?.id === 'diamond' ? 0 : plan.price);
+
+// --- Charity round-up -----------------------------------------------------------
+export function roundUp(amount, step) {
+  const a = toH(amount), s = toH(step);
+  return fromH((s - (a % s)) % s);
+}
+
+// --- Digital jamiya (rotating savings) ---------------------------------------------
+// Every member pays `amount` each month; each month one member, in list order, receives the pot.
+export function jamiyaSchedule({ amount, members, start }) {
+  const pot = fromH(toH(amount) * members.length);
+  return members.map((receiver, i) => ({ month: i + 1, date: addMonths(start, i), receiver, pot, contribution: amount }));
+}
+
+// --- Group buying ---------------------------------------------------------------
+export function groupPrice(price, off) {
+  return fromH(Math.round(toH(price) * (1 - off / 100)));
+}

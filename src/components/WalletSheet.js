@@ -20,7 +20,7 @@ export default function WalletSheet({ visible, card, name, onDone, onClose }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: '#F2F2F7', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40, gap: 14 }}>
+        <View style={{ backgroundColor: C.chip, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40, gap: 14 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row gap={8}><Ionicons name="wallet" size={22} color="#000" /><T w="b" size={18} color="#000">Apple Wallet</T></Row>
             {step !== 'adding' && <Pressable onPress={onClose} hitSlop={10}><Ionicons name="close-circle" size={26} color="#8E8E93" /></Pressable>}

@@ -8,6 +8,7 @@ import { useStore } from '../src/store';
 import { fmt, dateAr } from '../src/format';
 import { isDone, remaining, applyHardship, MAX_GRACES, RECENT_ORDERS } from '../src/domain/orders';
 import { confirmWithDevice } from '../src/auth';
+import { ROWDIR, TALIGN, WDIR, tr } from '../src/i18n';
 
 const REASONS = [
   ['briefcase', 'فقدان عمل أو دخل'],
@@ -113,7 +114,7 @@ export default function Hardship() {
           </View>
 
           <Step n={2} title="ما سبب التعثّر؟" />
-          <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
             {REASONS.map(([icon, r]) => {
               const on = reason === r;
               return (
@@ -131,11 +132,11 @@ export default function Hardship() {
               <TextInput
                 value={other}
                 onChangeText={(v) => setOther(v.slice(0, 300))}
-                placeholder="اكتب سبب التعثّر باختصار"
+                placeholder={tr("اكتب سبب التعثّر باختصار")}
                 placeholderTextColor="#9A9FAD"
                 multiline
                 autoFocus
-                style={{ minHeight: 96, borderRadius: 14, backgroundColor: C.card, padding: 14, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: 'right', writingDirection: 'rtl', textAlignVertical: 'top' }}
+                style={{ minHeight: 96, borderRadius: 14, backgroundColor: C.card, padding: 14, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: TALIGN(), writingDirection: WDIR(), textAlignVertical: 'top' }}
               />
               <T size={12} color={canSend ? C.mut : C.warn}>{canSend ? `${other.length}/300` : 'اكتب السبب لإرسال الطلب'}</T>
             </View>

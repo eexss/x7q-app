@@ -27,3 +27,10 @@ export function nowStamp() {
   const d = new Date();
   return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
+
+// The first date on or after `s` that falls on day `payDay` (1-28) of a month.
+export function onPayDay(s, payDay) {
+  const [y, m, d] = s.split('-').map(Number);
+  const same = ymd(new Date(y, m - 1, payDay));
+  return payDay >= d ? same : ymd(new Date(y, m, payDay));
+}

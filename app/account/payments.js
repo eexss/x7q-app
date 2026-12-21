@@ -5,10 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button } from '../../src/ui';
 import { C, shadow } from '../../src/theme';
 import { useStore } from '../../src/store';
+import { ROWDIR } from '../../src/i18n';
 
 const TYPES = {
   mada: { name: 'مدى', icon: 'card', fg: '#15784A', bg: '#E1F3E8' },
-  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#E4EBFC' },
+  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#DDF2F7' },
   mastercard: { name: 'ماستركارد', icon: 'card', fg: '#B35A00', bg: '#FFF0DA' },
   applepay: { name: 'Apple Pay', icon: 'logo-apple', fg: '#111111', bg: '#ECECEC' },
 };
@@ -60,7 +61,7 @@ export default function Payments() {
         const t = TYPES[m.type];
         const def = m.id === state.defaultMethod;
         return (
-          <View key={m.id} style={[{ backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
+          <View key={m.id} style={[{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
             <Row gap={12}>
               <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name={t.icon} size={20} color={t.fg} />
@@ -96,7 +97,7 @@ export default function Payments() {
       {adding ? (
         <Card>
           <T w="s">اختر نوع طريقة الدفع</T>
-          <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
             {Object.entries(TYPES).map(([k, t]) => (
               <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: t.bg, borderRadius: 14, padding: 12 }}>
                 <Row gap={8}><Ionicons name={t.icon} size={18} color={t.fg} /><T w="s" color={t.fg}>{t.name}</T></Row>

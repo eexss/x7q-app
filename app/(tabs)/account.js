@@ -3,18 +3,20 @@ import { View, Linking, Switch, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
-import { Screen, Header, T, Row, Card, Button, Logo } from '../../src/ui';
+import { Screen, Header, T, Row, Card, Button, Logo, Segments } from '../../src/ui';
 import { MenuGroup, MenuItem } from '../../src/components/Menu';
+import { RankBadge, NextRank } from '../../src/components/Rank';
 import { C, shadow } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
 import { outstanding, noteStatus } from '../../src/domain/orders';
 import { LIMITS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
+import { ROWDIR, TALIGN, CHEV } from '../../src/i18n';
 
 const METHOD = {
   mada: { name: 'مدى', icon: 'card', fg: '#15784A', bg: '#E1F3E8' },
-  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#E4EBFC' },
+  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#DDF2F7' },
   mastercard: { name: 'ماستركارد', icon: 'card', fg: '#B35A00', bg: '#FFF0DA' },
   applepay: { name: 'Apple Pay', icon: 'logo-apple', fg: '#111111', bg: '#ECECEC' },
 };
@@ -35,7 +37,7 @@ function completion(u, methods) {
 
 export default function Account() {
   const router = useRouter();
-  const { state, today, limits, risk, advance, reset, lock, setAutopay, setNotify } = useStore();
+  const { state, today, limits, risk, trust, advance, reset, lock, setAutopay, setNotify, setLanguage, setTheme, addTrustBonus } = useStore();
   const [confirmOut, setConfirmOut] = useState(false);
   const u = state.user;
   const available = round2(Math.max(0, limits.short - outstanding(state.orders, 'short')) + Math.max(0, limits.long - outstanding(state.orders, 'long')));
@@ -44,61 +46,72 @@ export default function Account() {
   const { pct, missing } = completion(u, state.methods);
 
   return (
-    <Screen>
-      <Header style={{ paddingBottom: 20, alignItems: 'center', gap: 4 }}>
-        <Row style={{ justifyContent: 'space-between', alignSelf: 'stretch' }}>
-          <Pressable onPress={() => router.push('/account/sharia')} hitSlop={10}><Ionicons name="ribbon-outline" size={24} color={C.white} /></Pressable>
-          <Pressable onPress={() => Linking.openURL('https://payleeway.com')} hitSlop={10}><Ionicons name="chatbubbles-outline" size={24} color={C.white} /></Pressable>
+    <Screen tabs>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T w="b" size={27}>حسابي</T>
+        <Row gap={16}>
+          <Pressable onPress={() => router.push('/account/sharia')} hitSlop={10}><Ionicons name="ribbon-outline" size={23} color={C.mut} /></Pressable>
+          <Pressable onPress={() => Linking.openURL('https://payleeway.com')} hitSlop={10}><Ionicons name="chatbubbles-outline" size={23} color={C.mut} /></Pressable>
         </Row>
-        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
-          <T w="b" size={34} color={C.blue} center>{u?.name?.[0] || ''}</T>
-        </View>
-        <T w="b" size={22} color={C.white} center>{u?.name}</T>
-        <Row gap={6}>
-          <Ionicons name="shield-checkmark" size={14} color={C.white} />
-          <T size={13} color={C.onBlue}>موثّق عبر نفاذ (محاكاة)</T>
+      </Row>
+      <Card style={{ gap: 14 }}>
+        <Row gap={14}>
+          <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+            <T w="b" size={26} color={C.white} center>{u?.name?.[0] || ''}</T>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Row gap={8} style={{ flexWrap: 'wrap' }}>
+              <T w="b" size={20}>{u?.name}</T>
+              <RankBadge trust={trust} />
+            </Row>
+            <Row gap={6}>
+              <Ionicons name="shield-checkmark" size={14} color={C.ok} />
+              <T size={13} color={C.mut}>موثّق عبر نفاذ (محاكاة)</T>
+            </Row>
+          </View>
         </Row>
-        <Row gap={8} style={{ marginTop: 12, alignSelf: 'stretch' }}>
+        <Row gap={10}>
           <Stat label="المتاح لك" value={fmt(available)} />
           <Stat label="سندات سارية" value={String(activeNotes.length)} />
         </Row>
-      </Header>
+        <NextRank trust={trust} onPress={() => router.push('/account/trust')} />
+      </Card>
 
       {pct < 100 && (
-        <Pressable onPress={() => router.push('/account/profile')} style={({ pressed }) => [{ backgroundColor: C.white, borderRadius: 18, padding: 16, opacity: pressed ? 0.9 : 1 }, shadow]}>
+        <Pressable onPress={() => router.push('/account/profile')} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 16, opacity: pressed ? 0.9 : 1 }, shadow]}>
           <Row gap={14}>
             <Ring pct={pct} />
             <View style={{ flex: 1 }}>
               <T w="b" size={17}>كمّل ملفك الشخصي</T>
               <T size={13} color={C.mut}>باقي: {missing.join('، ')}. الملف الكامل يساعد على رفع حدّك.</T>
             </View>
-            <Ionicons name="chevron-back" size={20} color={C.mut} />
+            <Ionicons name={CHEV()} size={20} color={C.mut} />
           </Row>
         </Pressable>
       )}
 
-      <View style={[{ backgroundColor: C.white, borderRadius: 18, paddingVertical: 14, gap: 10 }, shadow]}>
+      <View style={[{ backgroundColor: C.card, borderRadius: 18, paddingVertical: 14, gap: 10 }, shadow]}>
         <Pressable onPress={() => router.push('/account/payments')}>
           <Row style={{ paddingHorizontal: 16, justifyContent: 'space-between' }}>
-            <Row gap={4}><T w="b" size={17}>طرق الدفع</T><Ionicons name="chevron-back" size={16} color={C.ink} /></Row>
+            <Row gap={4}><T w="b" size={17}>طرق الدفع</T><Ionicons name={CHEV()} size={16} color={C.ink} /></Row>
             <Row gap={6}>
               <Ionicons name="repeat" size={15} color={state.autopay ? '#7A3FC2' : C.mut} />
               <T size={13} color={state.autopay ? '#7A3FC2' : C.mut}>{state.autopay ? 'الدفع التلقائي مفعّل' : 'الدفع التلقائي متوقف'}</T>
             </Row>
           </Row>
         </Pressable>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, flexDirection: 'row-reverse' }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, flexDirection: ROWDIR() }}>
           {state.methods.map((m) => {
             const t = METHOD[m.type];
             const def = m.id === state.defaultMethod;
             return (
-              <Pressable key={m.id} onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: '#F4F2EC', padding: 12, justifyContent: 'space-between' }}>
-                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
+              <Pressable key={m.id} onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.chip, padding: 12, justifyContent: 'space-between' }}>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
                   <Ionicons name={t.icon} size={22} color={t.fg} />
                 </View>
                 <View>
                   {def && state.autopay && <T size={12} color={C.mut}>تلقائية</T>}
-                  <T w="s" size={14} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{m.last4 ? '•••• ' + m.last4 : t.name}</T>
+                  <T w="s" size={14} style={{ writingDirection: 'ltr', textAlign: TALIGN() }}>{m.last4 ? '•••• ' + m.last4 : t.name}</T>
                 </View>
               </Pressable>
             );
@@ -117,12 +130,34 @@ export default function Account() {
         <MenuItem icon="qr-code" title="مسح ودفع" sub="امسح رمز الدفع في المتجر" onPress={() => router.push('/scan')} last />
       </MenuGroup>
 
+      <MenuGroup title="مزايا Pay leeway">
+        <MenuItem icon="medal" fg={trust.color} bg={trust.bg} title="سلّم الثقة" sub={trust.next ? `باقي ${trust.toNext} قسط في موعده لـ${trust.next.name}` : 'أعلى مستوى'} value={trust.name} valueColor={trust.color} onPress={() => router.push('/account/trust')} />
+        <MenuItem icon="calendar" title="قسطك يوم راتبك" sub={state.user?.payDay ? `أقساطك يوم ${state.user.payDay} من كل شهر` : 'اجعل أقساطك في يوم نزول راتبك'} onPress={() => router.push('/account/payday')} />
+        <MenuItem icon="people" fg="#7A3FC2" bg="#F1E7FD" title="الجمعية الرقمية" sub={(state.jamiyas || []).length ? `${state.jamiyas.length} جمعية` : 'ادّخر مع أهلك وأصدقائك بلا فوائد'} onPress={() => router.push('/jamiya')} />
+        <MenuItem icon="heart" fg="#15784A" bg="#E1F3E8" title="صدقة مع كل قسط" sub={state.charity?.on ? `مفعّلة · تصدّقت بـ ${fmt(state.charity.total)}` : 'قرّب قسطك ويذهب الفرق صدقة'} onPress={() => router.push('/account/charity')} last />
+      </MenuGroup>
+
       <MenuGroup title="الدفع">
         <MenuItem icon="wallet" fg={C.white} bg={C.blue} title="بطاقة Pay leeway" sub={state.card?.issued ? `•••• ${state.card.last4}${state.card.frozen ? ' · مجمّدة' : state.card.inWallet ? ' · في Apple Wallet' : ''}` : 'أصدر بطاقتك وأضفها لـ Apple Wallet'} onPress={() => router.push('/card')} />
         <MenuItem icon="card" title="طرق الدفع" sub="البطاقات وApple Pay والطريقة الافتراضية" onPress={() => router.push('/account/payments')} />
         <MenuItem icon="repeat" fg="#7A3FC2" bg="#F1E7FD" title="الدفع التلقائي" sub={state.autopay ? 'يُخصم القسط تلقائيًا في موعده' : 'متوقف — تدفع كل قسط بنفسك'}
           right={<Switch value={!!state.autopay} onValueChange={setAutopay} trackColor={{ true: C.blue }} />} />
         <MenuItem icon="receipt" title="سجل المدفوعات" sub="كل ما دفعته وتواريخه" onPress={() => router.push('/account/history')} last />
+      </MenuGroup>
+
+      <MenuGroup title="اللغة والمظهر">
+        <View style={{ padding: 16, gap: 14 }}>
+          <Row gap={10}>
+            <Ionicons name="language" size={20} color={C.blue} />
+            <T w="s" style={{ flex: 1 }}>اللغة</T>
+          </Row>
+          <Segments options={[['ar', 'العربية'], ['en', 'English']]} value={state.lang || 'ar'} onChange={setLanguage} />
+          <Row gap={10}>
+            <Ionicons name="moon" size={20} color={C.blue} />
+            <T w="s" style={{ flex: 1 }}>المظهر</T>
+          </Row>
+          <Segments options={[['light', 'فاتح'], ['dark', 'داكن'], ['system', 'تلقائي']]} value={state.theme || 'system'} onChange={setTheme} />
+        </View>
       </MenuGroup>
 
       <MenuGroup title="الثقة والإعدادات">
@@ -144,6 +179,10 @@ export default function Account() {
           <Button title="مرور شهر" onPress={() => advance(31)} style={{ flex: 1, minHeight: 44 }} />
           <Button title="العودة لليوم" kind="light" onPress={() => advance(0)} style={{ flex: 1, minHeight: 44 }} />
         </Row>
+        <Row>
+          <Button title="+5 أقساط في موعدها" kind="secondary" onPress={() => addTrustBonus(5)} style={{ flex: 1, minHeight: 44 }} />
+          <Button title="إعادة الرتبة" kind="light" onPress={() => addTrustBonus(0)} style={{ flex: 1, minHeight: 44 }} />
+        </Row>
       </Card>
 
       {confirmOut ? (
@@ -160,7 +199,7 @@ export default function Account() {
 
       <View style={{ gap: 4, marginTop: 4 }}>
         <Logo size={28} />
-        <T size={12} color={C.mut} center>الإصدار التجريبي 0.3 — لا أموال حقيقية</T>
+        <T size={12} color={C.mut} center>الإصدار التجريبي 0.5 — لا أموال حقيقية</T>
       </View>
     </Screen>
   );
@@ -182,9 +221,9 @@ function Ring({ pct, size = 64 }) {
 
 function Stat({ label, value }) {
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
-      <T size={12} color={C.onBlue}>{label}</T>
-      <T w="b" size={16} color={C.white}>{value}</T>
+    <View style={{ flex: 1, backgroundColor: C.chip, borderRadius: 16, padding: 12 }}>
+      <T size={12} color={C.mut}>{label}</T>
+      <T w="b" size={17}>{value}</T>
     </View>
   );
 }

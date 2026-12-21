@@ -10,8 +10,10 @@ import { fmt, dateAr, CONTRACT_NAME } from '../src/format';
 import { parseOrderQR } from '../src/domain/qr';
 import { PLANS, buildSchedule } from '../src/domain/plans';
 import { checkEligibility, STEP_TEXT, MURABAHA_STEPS, P4_STEPS } from '../src/domain/orders';
+import { affordability } from '../src/domain/features';
 import { round2 } from '../src/domain/money';
 import { confirmWithDevice } from '../src/auth';
+import { ROWDIR, CHEV } from '../src/i18n';
 
 const STEPS = { murabaha: MURABAHA_STEPS, payment_on_behalf: P4_STEPS };
 const STEP_ICON = { promise: 'hand-right', purchase: 'cart', possession: 'cube', sale: 'swap-horizontal', note: 'document-lock', shipping: 'car', request: 'hand-right', paid_merchant: 'card' };
@@ -45,10 +47,13 @@ export default function Offer() {
   const { merchant, items, total } = parsed;
   const plan = PLANS[planId];
   const elig = (id) => checkEligibility(state.orders, total, id, today);
-  const { grand, installments } = buildSchedule(total, planId, today);
+  const payDay = state.user?.payDay;
+  const income = Number(state.user?.income) || 0;
+  const { grand, installments } = buildSchedule(total, planId, today, payDay);
+  const afford = affordability(state.orders, income, installments[1].amount);
   const owed = round2(grand - installments[0].amount);
   const steps = STEPS[plan.contract];
-  const canBuy = elig(planId).ok && agree && phase === 'choose';
+  const canBuy = elig(planId).ok && afford.level !== 'block' && agree && phase === 'choose';
 
   const approve = async () => {
     if (!(await confirmWithDevice(`تأكيد الشراء ودفع ${fmt(installments[0].amount)}`))) return;
@@ -89,7 +94,7 @@ export default function Offer() {
           <T w="s" size={18}>اختر طريقة التقسيط</T>
           {Object.values(PLANS).map((p) => {
             const e = elig(p.id);
-            const sch = buildSchedule(total, p.id, today);
+            const sch = buildSchedule(total, p.id, today, payDay);
             return (
               <Choice key={p.id} on={p.id === planId} disabled={!e.ok} onPress={() => { setPlanId(p.id); setAgree(false); }}>
                 {(on) => (
@@ -115,6 +120,14 @@ export default function Offer() {
               </Choice>
             );
           })}
+
+          <AffordBox a={afford} onIncome={() => router.push('/account/profile')} />
+          {!!payDay && (
+            <Row gap={8} style={{ backgroundColor: C.blueSoft, borderRadius: 14, padding: 12 }}>
+              <Ionicons name="calendar" size={18} color={C.blue} />
+              <T size={14} color={C.blue} style={{ flex: 1 }}>أقساطك الشهرية يوم {payDay} — يوم راتبك</T>
+            </Row>
+          )}
 
           <T w="s" size={18}>ماذا سيحدث عند موافقتك</T>
           <Card>
@@ -199,5 +212,38 @@ function StepLine({ title, done, active }) {
         <T w={done ? 's' : 'r'}>{title}</T>
       </Row>
     </Animated.View>
+  );
+}
+
+// Income check: warn at 20% of monthly income, stop above 33%.
+function AffordBox({ a, onIncome }) {
+  if (a.level === 'unknown') {
+    return (
+      <Pressable onPress={onIncome}>
+        <Row gap={8} style={{ backgroundColor: C.blueSoft, borderRadius: 14, padding: 12 }}>
+          <Ionicons name="information-circle" size={20} color={C.blue} />
+          <T size={14} color={C.blue} style={{ flex: 1 }}>أضف دخلك الشهري لنحميك من أقساط فوق طاقتك</T>
+          <Ionicons name={CHEV()} size={18} color={C.blue} />
+        </Row>
+      </Pressable>
+    );
+  }
+  const pct = Math.round(a.ratio * 100);
+  const tone = { ok: [C.okSoft, C.ok, 'shield-checkmark', `أقساطك بعد الشراء ${pct}% من دخلك — في الحد الآمن`],
+    warn: [C.warnSoft, C.warn, 'warning', `تنبيه: أقساطك بعد الشراء ستبلغ ${pct}% من دخلك. تأكد أنها مريحة لك.`],
+    block: [C.badSoft, C.bad, 'hand-left', `لا يمكن إتمام الشراء: أقساطك ستبلغ ${pct}% من دخلك، والحد الأعلى 33%. جرّب خطة أطول أو مبلغًا أقل.`] }[a.level];
+  return (
+    <View style={{ backgroundColor: tone[0], borderRadius: 14, padding: 12, gap: 8 }}>
+      <Row gap={8} style={{ alignItems: 'flex-start' }}>
+        <Ionicons name={tone[2]} size={20} color={tone[1]} />
+        <T w="s" size={14} color={tone[1]} style={{ flex: 1 }}>{tone[3]}</T>
+      </Row>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.07)', flexDirection: ROWDIR(), overflow: 'hidden' }}>
+        <View style={{ width: `${Math.min(100, pct * 2)}%`, backgroundColor: tone[1] }} />
+      </View>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T size={11} color={C.mut}>0%</T><T size={11} color={C.mut}>20% تنبيه</T><T size={11} color={C.mut}>33% حد</T><T size={11} color={C.mut}>50%</T>
+      </Row>
+    </View>
   );
 }

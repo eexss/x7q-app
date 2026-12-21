@@ -1,23 +1,63 @@
-export const C = {
-  blue: '#2A63E8',        // brand blue, lightened a little
-  blue2: '#7C9DE6',
+// Colors live in one object that switches in place between light and dark,
+// so every screen picks up the new palette on its next render.
+const LIGHT = {
+  blue: '#1A9DC0',        // light sky-turquoise for the interface
+  blue2: '#7FD0E3',
   blueDeep: '#0146E0',    // the logo's exact blue
-  blueSoft: '#E4EBFC',
-  onBlue: '#DCE6FD',      // secondary text on blue
+  blueSoft: '#DDF2F7',
+  onBlue: '#E2F6FB',      // secondary text on blue
   ground: '#E3DFD3',      // the logo's beige background (unchanged)
   card: '#FFFFFF',
+  chip: '#F2F0EA',        // neutral fill for unselected options
   ink: '#0B1633',
-  mut: '#5A6275',
-  line: '#E5E1D6',
+  mut: '#5F6779',
+  line: '#ECE8DF',
   ok: '#14804F',
-  okSoft: '#DFF3E8',
+  okSoft: '#E2F3EA',
   warn: '#9A5B00',
-  warnSoft: '#FDF0D8',
+  warnSoft: '#FDF1DC',
   bad: '#C0281C',
-  badSoft: '#FDE5E2',
+  badSoft: '#FDE7E4',
   white: '#FFFFFF',
   beige: '#E3DFD3',
+  tabBar: '#FFFFFF',
+  shadow: '#3B3320',
 };
+
+const DARK = {
+  ...LIGHT,
+  blue: '#2BB3D6',
+  blue2: '#8ED8EA',
+  blueSoft: '#143643',
+  ground: '#0F1320',
+  card: '#1A2030',
+  chip: '#252C3E',
+  ink: '#ECEFF6',
+  mut: '#9CA4B7',
+  line: '#2A3144',
+  ok: '#3DBE85',
+  okSoft: '#16352A',
+  warn: '#F0B24E',
+  warnSoft: '#3A2D14',
+  bad: '#FF6E61',
+  badSoft: '#3E1C1C',
+  beige: '#E3DFD3',
+  tabBar: '#1E2536',
+  shadow: '#000000',
+};
+
+export const C = { ...LIGHT };
+let mode = 'light';
+export const themeMode = () => mode;
+export const isDark = () => mode === 'dark';
+export function applyTheme(m) {
+  const next = m === 'dark' ? 'dark' : 'light';
+  if (next === mode) return;
+  mode = next;
+  Object.assign(C, next === 'dark' ? DARK : LIGHT);
+  shadow.shadowColor = C.shadow;
+  shadow.shadowOpacity = next === 'dark' ? 0.25 : 0.05;
+}
 
 export const F = {
   r: 'IBMPlexSansArabic_400Regular',
@@ -26,12 +66,12 @@ export const F = {
   b: 'IBMPlexSansArabic_700Bold',
 };
 
-export const R = { card: 18, btn: 14 };
+export const R = { card: 22, btn: 16 };
 
 export const shadow = {
   shadowColor: '#3B3320',
-  shadowOpacity: 0.06,
-  shadowRadius: 14,
+  shadowOpacity: 0.05,
+  shadowRadius: 16,
   shadowOffset: { width: 0, height: 4 },
   elevation: 2,
 };

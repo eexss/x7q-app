@@ -26,7 +26,8 @@ const SAMPLE_SPENDS = [
 
 export default function CardScreen() {
   const router = useRouter();
-  const { state, today, risk, limits, setCard, cancelCard, buy, stamp } = useStore();
+  const { state, today, risk, limits, trust, setCard, cancelCard, buy, stamp } = useStore();
+  const platinum = trust.id === 'diamond';
   const card = state.card || {};
   const [wallet, setWallet] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -49,8 +50,12 @@ export default function CardScreen() {
   if (!card.issued) {
     return (
       <Screen>
-        <Header title="بطاقة Pay leeway" sub="اشتراك يتيح لك التقسيط في أي محل" onBack={back} />
-        <View style={{ paddingHorizontal: 10 }}><CardFace plan muted={blocked} /></View>
+        <Header title={platinum ? 'بطاقة Pay leeway البلاتينية' : 'بطاقة Pay leeway'} sub="اشتراك يتيح لك التقسيط في أي محل" onBack={back} />
+        <View style={{ paddingHorizontal: 10 }}><CardFace plan platinum={platinum} muted={blocked} /></View>
+        <Row gap={10} style={{ backgroundColor: platinum ? C.okSoft : C.chip, borderRadius: 16, padding: 14, alignItems: 'flex-start' }}>
+          <Ionicons name="diamond" size={20} color={platinum ? C.ok : '#1A9DC0'} />
+          <T size={14} color={platinum ? C.ok : C.ink} style={{ flex: 1 }}>{platinum ? 'رتبتك ماسي: بطاقتك البلاتينية مجانًا بلا رسوم اشتراك.' : 'أصحاب الرتبة الماسية في سلّم الثقة يحصلون على البطاقة البلاتينية مجانًا.'}</T>
+        </Row>
         <RiskBanner risk={risk} />
         <Card style={{ gap: 12 }}>
           {CARD_PERKS.map(([icon, fg, bg, t, d]) => (
@@ -67,9 +72,9 @@ export default function CardScreen() {
         </Card>
         <Row gap={10}>
           {CARD_PLANS.map((p) => (
-            <View key={p.id} style={[{ flex: 1, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 2 }, shadow]}>
+            <View key={p.id} style={[{ flex: 1, backgroundColor: C.card, borderRadius: 16, padding: 14, gap: 2 }, shadow]}>
               <T w="s" color={C.mut}>{p.name}</T>
-              <T w="b" size={20} color={C.blue}>{fmt(p.price)}</T>
+              <T w="b" size={20} color={platinum ? C.ok : C.blue}>{platinum ? 'مجانًا' : fmt(p.price)}</T>
               <T size={12} color={C.mut}>{p.per} · {p.note}</T>
             </View>
           ))}
@@ -85,9 +90,9 @@ export default function CardScreen() {
 
   return (
     <Screen>
-      <Header title="بطاقتي" onBack={back} style={{ paddingBottom: 34 }} />
-      <View style={{ marginTop: -36, paddingHorizontal: 6 }}>
-        <CardFace last4={card.last4} expiry={card.expiry} name={state.user?.name} frozen={card.frozen || blocked} badge={blocked ? 'موقوفة' : 'مجمّدة'} plan />
+      <Header title="بطاقتي" onBack={back} />
+      <View style={{ paddingHorizontal: 4 }}>
+        <CardFace last4={card.last4} expiry={card.expiry} name={state.user?.name} frozen={card.frozen || blocked} badge={blocked ? 'موقوفة' : 'مجمّدة'} plan platinum={platinum} />
       </View>
       <RiskBanner risk={risk} />
 
@@ -130,7 +135,7 @@ export default function CardScreen() {
           <Tag text={plan ? plan.name : '—'} tone="blue" />
         </Row>
         <Divider />
-        <Line k="الرسوم" v={plan ? `${fmt(plan.price)} ${plan.per}` : '—'} />
+        <Line k="الرسوم" v={platinum ? 'مجانًا — رتبة ماسي' : plan ? `${fmt(plan.price)} ${plan.per}` : '—'} />
         <Line k="بدأ في" v={dateAr(sub.since)} />
         <Line k="يتجدد في" v={dateAr(sub.renews)} />
         {confirmCancel ? (
@@ -199,7 +204,7 @@ function Line({ k, v }) {
 
 function Quick({ icon, label, color, bg, onPress, disabled }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [{ flex: 1, backgroundColor: C.white, borderRadius: 16, paddingVertical: 12, alignItems: 'center', gap: 6, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }, shadow]}>
+    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [{ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, alignItems: 'center', gap: 6, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }, shadow]}>
       <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={icon} size={20} color={color} />
       </View>

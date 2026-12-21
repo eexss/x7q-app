@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button } from '../../src/ui';
 import { C, F } from '../../src/theme';
 import { useStore } from '../../src/store';
+import { tr } from '../../src/i18n';
 
 export default function Profile() {
   const router = useRouter();
@@ -41,8 +42,8 @@ export default function Profile() {
         <Field label="الاسم" value={f.name} onChangeText={set('name')} />
         <Field label="رقم الجوال" value={f.phone} onChangeText={(v) => set('phone')(v.replace(/\D/g, '').slice(0, 10))} placeholder="05xxxxxxxx" keyboardType="number-pad" ltr />
         <Field label="البريد الإلكتروني" value={f.email} onChangeText={set('email')} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" ltr />
-        <Field label="المدينة" value={f.city} onChangeText={set('city')} placeholder="مثال: الرياض" />
-        <Field label="العنوان الوطني (للشحن)" value={f.address} onChangeText={set('address')} placeholder="رقم المبنى، الشارع، الحي، الرمز البريدي" multiline />
+        <Field label="المدينة" value={f.city} onChangeText={set('city')} placeholder={tr("مثال: الرياض")} />
+        <Field label="العنوان الوطني (للشحن)" value={f.address} onChangeText={set('address')} placeholder={tr("رقم المبنى، الشارع، الحي، الرمز البريدي")} multiline />
 
         <T w="s" size={16} style={{ marginTop: 6 }}>بيانات الدخل</T>
         <T size={13} color={C.mut}>تساعدنا على تحديد حد يناسب قدرتك على السداد. في النسخة الحقيقية يُتحقق منها إلكترونيًا.</T>
@@ -53,7 +54,7 @@ export default function Profile() {
             </Pressable>
           ))}
         </Row>
-        <Field label="الدخل الشهري (ر.س)" value={f.income} onChangeText={(v) => set('income')(v.replace(/\D/g, '').slice(0, 7))} placeholder="مثال: 9000" keyboardType="number-pad" ltr />
+        <Field label="الدخل الشهري (ر.س)" value={f.income} onChangeText={(v) => set('income')(v.replace(/\D/g, '').slice(0, 7))} placeholder={tr("مثال: 9000")} keyboardType="number-pad" ltr />
 
         {msg && (
           <Row style={{ backgroundColor: msg[0] === 'ok' ? C.okSoft : C.badSoft, borderRadius: 12, padding: 12 }}>
@@ -75,7 +76,7 @@ function Field({ label, ltr, multiline, ...props }) {
         {...props}
         multiline={multiline}
         placeholderTextColor="#9A9FAD"
-        style={{ minHeight: multiline ? 84 : 52, borderRadius: 14, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: multiline ? 12 : 0, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl', textAlignVertical: multiline ? 'top' : 'center' }}
+        style={{ minHeight: multiline ? 84 : 52, borderRadius: 14, backgroundColor: C.card, paddingHorizontal: 14, paddingVertical: multiline ? 12 : 0, fontSize: 16, fontFamily: F.r, color: C.ink, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl', textAlignVertical: multiline ? 'top' : 'center' }}
       />
     </View>
   );

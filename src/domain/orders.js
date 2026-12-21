@@ -1,5 +1,6 @@
 import { PLANS, LIMITS, buildSchedule, grandTotal } from './plans.js';
 import { addMonths } from './dates.js';
+import { trustLevel } from './features.js';
 import { toH, fromH } from './money.js';
 
 let seq = 0;
@@ -20,10 +21,10 @@ export const STEP_TEXT = {
   note: { t: 'توقيع سند لأمر', d: 'توقّع سندًا لأمر إلكترونيًا عبر منصة نافذ بمبلغ الدين المتبقي فقط، بلا أي زيادة، ويُلغى عند السداد الكامل.' },
 };
 
-export function createOrder({ merchant, items, total, planId, now }) {
+export function createOrder({ merchant, items, total, planId, now, payDay }) {
   const p = PLANS[planId];
   if (!p) throw new Error('unknown plan');
-  const { grand, installments } = buildSchedule(total, planId, now);
+  const { grand, installments } = buildSchedule(total, planId, now, payDay);
   const steps = p.contract === 'murabaha' ? MURABAHA_STEPS : P4_STEPS;
   const owed = fromH(installments.filter((i) => !i.paid).reduce((s, i) => s + toH(i.amount), 0));
   const id = newId();
@@ -130,7 +131,9 @@ export function riskStatus(orders, todayYmd) {
   return { restricted, reasons, overdue, graceInLast5, limitFactor: restricted ? RESTRICTED_FACTOR : 1 };
 }
 
-export function effectiveLimits(orders, todayYmd) {
-  const f = riskStatus(orders, todayYmd).limitFactor;
+// Restricted customers drop to half; otherwise the trust level can raise the limit.
+export function effectiveLimits(orders, todayYmd, bonus = 0) {
+  const risk = riskStatus(orders, todayYmd);
+  const f = risk.restricted ? risk.limitFactor : trustLevel(orders, bonus).factor;
   return { short: fromH(Math.round(toH(LIMITS.short) * f)), long: fromH(Math.round(toH(LIMITS.long) * f)) };
 }

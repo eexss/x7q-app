@@ -9,6 +9,7 @@ import { fmt } from '../../src/format';
 import { storeById, catOf } from '../../src/data/stores';
 import { encodeOrderQR } from '../../src/domain/qr';
 import { round2 } from '../../src/domain/money';
+import { ROWDIR } from '../../src/i18n';
 
 export default function Store() {
   const { id } = useLocalSearchParams();
@@ -43,7 +44,7 @@ export default function Store() {
       <Screen style={{ paddingBottom: 120 }}>
         <Header onBack={back} style={{ gap: 4 }}>
           <Row gap={12}>
-            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={c.icon} size={26} color={c.fg} />
             </View>
             <View style={{ flex: 1 }}>
@@ -53,11 +54,11 @@ export default function Store() {
           </Row>
         </Header>
 
-        <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 12 }}>
+        <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 12 }}>
           {store.products.map((p) => {
             const q = cart[p.id] || 0;
             return (
-              <View key={p.id} style={[{ width: '47.5%', backgroundColor: C.white, borderRadius: 18, padding: 12, gap: 6 }, shadow]}>
+              <View key={p.id} style={[{ width: '47.5%', backgroundColor: C.card, borderRadius: 18, padding: 12, gap: 6 }, shadow]}>
                 <View style={{ height: 96, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={p.icon} size={40} color={c.fg} />
                 </View>
@@ -76,7 +77,7 @@ export default function Store() {
                       <Ionicons name="add" size={20} color={C.white} />
                     </Pressable>
                     <T w="b" size={16} color={C.blue}>{q}</T>
-                    <Pressable onPress={() => add(p.id, -1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
+                    <Pressable onPress={() => add(p.id, -1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="remove" size={20} color={C.blue} />
                     </Pressable>
                   </Row>
@@ -89,7 +90,7 @@ export default function Store() {
       </Screen>
 
       {count > 0 && (
-        <SafeAreaView edges={['bottom']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.white, ...shadow, shadowOffset: { width: 0, height: -4 } }}>
+        <SafeAreaView edges={['bottom']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, ...shadow, shadowOffset: { width: 0, height: -4 } }}>
           <Row style={{ padding: 14, justifyContent: 'space-between' }} gap={12}>
             <View>
               <T size={13} color={C.mut}>{count} {count === 1 ? 'منتج' : 'منتجات'}</T>

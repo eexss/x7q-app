@@ -1,4 +1,4 @@
-import { addMonths } from './dates.js';
+import { addMonths, onPayDay } from './dates.js';
 import { toH, fromH } from './money.js';
 
 export const PLANS = {
@@ -16,8 +16,8 @@ export function grandTotal(total, planId) {
 }
 
 // Equal installments; the last one absorbs the rounding so the sum is exact.
-// The first installment is paid at purchase.
-export function buildSchedule(total, planId, start) {
+// The first installment is paid at purchase; with a salary day (1-28) the rest fall on that day.
+export function buildSchedule(total, planId, start, payDay) {
   const p = PLANS[planId];
   const grand = grandTotal(total, planId);
   const g = toH(grand);
@@ -25,7 +25,8 @@ export function buildSchedule(total, planId, start) {
   const installments = [];
   for (let i = 0; i < p.n; i++) {
     const amountH = i < p.n - 1 ? each : g - each * (p.n - 1);
-    installments.push({ due: addMonths(start, i), amount: fromH(amountH), paid: i === 0, paidAt: i === 0 ? start : null });
+    const base = addMonths(start, i);
+    installments.push({ due: i > 0 && payDay ? onPayDay(base, payDay) : base, amount: fromH(amountH), paid: i === 0, paidAt: i === 0 ? start : null });
   }
   return { grand, installments };
 }
