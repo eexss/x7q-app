@@ -35,7 +35,7 @@ export function PaidRing({ summary, size = 128 }) {
     <Row gap={18} style={{ alignItems: 'center' }}>
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.chip} strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.line} strokeWidth={stroke} fill="none" />
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.fill} strokeWidth={stroke} fill="none"
             strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - shown)} strokeLinecap="round" />
         </Svg>
@@ -44,7 +44,7 @@ export function PaidRing({ summary, size = 128 }) {
       </View>
       <View style={{ flex: 1, gap: 10 }}>
         <Legend color={C.fill} label="دفعت" value={fmt(summary.paid)} />
-        <Legend color={C.chip} label="المتبقي" value={fmt(summary.remaining)} />
+        <Legend color={C.line} label="المتبقي" value={fmt(summary.remaining)} />
         <View style={{ height: 1, backgroundColor: C.line }} />
         <Legend label="الإجمالي" value={fmt(summary.total)} />
       </View>
@@ -95,7 +95,7 @@ export function PurchaseBars({ orders }) {
             <T w="s" size={14}>{o.merchant}</T>
             <T size={12} color={C.mut}>{fmt(o.paid)} من {fmt(o.total)}</T>
           </Row>
-          <View style={{ height: 8, borderRadius: 4, backgroundColor: C.chip, overflow: 'hidden', flexDirection: ROWDIR() }}>
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: C.line, overflow: 'hidden', flexDirection: ROWDIR() }}>
             <View style={{ width: `${(o.paid / o.total) * 100 * p}%`, backgroundColor: C.fill, borderRadius: 4 }} />
           </View>
         </View>
@@ -115,7 +115,7 @@ export function MiniRing({ value, max, size = 54, color, track, label }) {
     <View style={{ alignItems: 'center', gap: 2 }}>
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={track || C.chip} strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={track || C.line} strokeWidth={stroke} fill="none" />
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={color || C.fill} strokeWidth={stroke} fill="none"
             strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - share * p)} strokeLinecap="round" />
         </Svg>

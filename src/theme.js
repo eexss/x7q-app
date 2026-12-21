@@ -9,10 +9,10 @@ const LIGHT = {
   onBlue: '#EEF6FF',      // secondary text on blue
   ground: '#F5F4F0',      // near-white, a touch darker than white with a faint warm tint
   card: '#FFFFFF',
-  chip: '#F2F0EA',        // neutral fill for unselected options
+  chip: '#F9F8F5',        // neutral fill for unselected options
   ink: '#0B1633',
   mut: '#5F6779',
-  line: '#ECE8DF',
+  line: '#EFEDE7',
   ok: '#14804F',
   okSoft: '#E2F3EA',
   warn: '#9A5B00',
@@ -20,17 +20,17 @@ const LIGHT = {
   bad: '#C0281C',
   badSoft: '#FDE7E4',
   white: '#FFFFFF',
-  beige: '#E3DFD3',
+  beige: '#ECE9E2',
   tabBar: '#FFFFFF',
   shadow: '#3B3320',
   homeCard: '#FFFFFF',    // top summary cards: plain white on the off-white background
-  heroBox: 'rgba(11,22,51,0.05)',      // small panels inside those cards
+  heroBox: 'rgba(11,22,51,0.03)',      // small panels inside those cards
   onHero: '#0B1633',      // text on those cards
   onHero2: '#45617F',
   heroTrack: 'rgba(11,22,51,0.10)',
   fill: '#0098EF',        // filled buttons and selected options
   okFill: '#14804F',      // filled green behind white text
-  segTrack: 'rgba(11,22,51,0.07)', // pill switch: track and selected pill
+  segTrack: 'rgba(11,22,51,0.05)', // pill switch: track and selected pill
   icon: '#0146E0',        // one color for icons: the logo blue
   iconBg: 'transparent',   // icons sit directly on their card, with no box behind them
   segPill: '#FFFFFF',
