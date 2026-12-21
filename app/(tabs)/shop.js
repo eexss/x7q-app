@@ -128,7 +128,7 @@ export default function Shop() {
                   <T w="s" size={17}>{s.name}</T>
                   <T size={13} color={C.mut}>{s.tagline} · من {fmt(Math.round((from / 4) * 100) / 100)} شهريًا</T>
                   <View style={{ alignSelf: 'flex-end', backgroundColor: C.iconBg, borderRadius: 8, paddingHorizontal: 8, marginTop: 2 }}>
-                    <T w="m" size={12} color={C.icon}>{s.offer}</T>
+                    <T w="m" size={12} color={C.blue}>{s.offer}</T>
                   </View>
                 </View>
                 <Ionicons name={CHEV()} size={20} color={C.mut} />

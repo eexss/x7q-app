@@ -34,7 +34,7 @@ export function NextRank({ trust, onPress }) {
     <Pressable onPress={onPress} style={{ backgroundColor: C.chip, borderRadius: 18, padding: 14, gap: 10 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T w="s" style={{ flex: 1 }}>الترقية إلى {next.name}</T>
-        <T w="b" size={13} color={C.icon}>{trust.onTime} / {next.min}</T>
+        <T w="b" size={13} color={C.blue}>{trust.onTime} / {next.min}</T>
       </Row>
       <Meter value={trust.onTime - trust.min} max={next.min - trust.min} color={C.fill} />
       <T size={13} color={C.mut}>باقي {trust.toNext} قسط تدفعه في موعده</T>

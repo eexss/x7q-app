@@ -55,7 +55,7 @@ export default function Trust() {
                   <T size={13} color={C.mut}>{l.min === 0 ? 'البداية' : `من ${l.min} قسطًا في موعده`}</T>
                 </View>
               </Row>
-              <T w="s" color={C.icon}>{fmt(LIMITS.short * l.factor)}</T>
+              <T w="s" color={C.blue}>{fmt(LIMITS.short * l.factor)}</T>
             </Row>
             {LEVEL_PERKS[l.id].map((p) => (
               <Row key={p} gap={6}><Ionicons name="checkmark" size={15} color={reached ? C.ok : C.mut} /><T size={14} color={reached ? C.ink : C.mut}>{p}</T></Row>

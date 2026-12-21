@@ -100,7 +100,7 @@ export default function Payments() {
           <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
             {Object.entries(TYPES).map(([k, t]) => (
               <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: C.iconBg, borderRadius: 14, padding: 12 }}>
-                <Row gap={8}><Ionicons name={t.icon} size={18} color={C.icon} /><T w="s" color={C.icon}>{t.name}</T></Row>
+                <Row gap={8}><Ionicons name={t.icon} size={18} color={C.icon} /><T w="s" color={C.blue}>{t.name}</T></Row>
               </Pressable>
             ))}
           </View>

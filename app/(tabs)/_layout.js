@@ -66,7 +66,8 @@ export default function TabsLayout() {
           height: 58, paddingTop: 0, paddingBottom: 0, borderRadius: 29, borderTopWidth: 0, backgroundColor: C.tabBar,
           shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
         },
-        tabBarItemStyle: { borderRadius: 30, justifyContent: 'center', height: 58 },
+        tabBarItemStyle: { borderRadius: 30, justifyContent: 'center', alignItems: 'center', height: 58, paddingTop: 0, paddingBottom: 0 },
+        tabBarIconStyle: { flex: 1, height: 58, marginTop: 0, justifyContent: 'center', alignItems: 'center' }, // icons sit in the middle of the bar
         sceneStyle: { backgroundColor: C.ground },
       }}
     >
