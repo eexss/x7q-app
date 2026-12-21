@@ -1,11 +1,11 @@
 // Colors live in one object that switches in place between light and dark,
 // so every screen picks up the new palette on its next render.
 const LIGHT = {
-  blue: '#1A9DC0',        // light sky-turquoise for the interface
-  blue2: '#7FD0E3',
+  blue: '#1C7ED6',        // darker sky blue for the interface
+  blue2: '#74B3EA',
   blueDeep: '#0146E0',    // the logo's exact blue
-  blueSoft: '#DDF2F7',
-  onBlue: '#E2F6FB',      // secondary text on blue
+  blueSoft: '#E2EEFA',
+  onBlue: '#E4F0FC',      // secondary text on blue
   ground: '#E3DFD3',      // the logo's beige background (unchanged)
   card: '#FFFFFF',
   chip: '#F2F0EA',        // neutral fill for unselected options
@@ -26,9 +26,9 @@ const LIGHT = {
 
 const DARK = {
   ...LIGHT,
-  blue: '#2BB3D6',
-  blue2: '#8ED8EA',
-  blueSoft: '#143643',
+  blue: '#3D93E0',
+  blue2: '#8CBFEF',
+  blueSoft: '#162F4A',
   ground: '#0F1320',
   card: '#1A2030',
   chip: '#252C3E',

@@ -16,7 +16,7 @@ import { ROWDIR, TALIGN, CHEV } from '../../src/i18n';
 
 const METHOD = {
   mada: { name: 'مدى', icon: 'card', fg: '#15784A', bg: '#E1F3E8' },
-  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#DDF2F7' },
+  visa: { name: 'فيزا', icon: 'card', fg: '#1A3FA8', bg: '#E2EEFA' },
   mastercard: { name: 'ماستركارد', icon: 'card', fg: '#B35A00', bg: '#FFF0DA' },
   applepay: { name: 'Apple Pay', icon: 'logo-apple', fg: '#111111', bg: '#ECECEC' },
 };
