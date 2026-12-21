@@ -7,7 +7,7 @@ import { MenuGroup, MenuItem } from '../src/components/Menu';
 import CardFace from '../src/components/CardFace';
 import WalletSheet, { WalletButton } from '../src/components/WalletSheet';
 import RiskBanner from '../src/components/RiskBanner';
-import { C, shadow } from '../src/theme';
+import { C, shadow, tint, soft } from '../src/theme';
 import { useStore } from '../src/store';
 import { fmt, dateAr } from '../src/format';
 import { checkEligibility, outstanding, remaining } from '../src/domain/orders';
@@ -205,8 +205,8 @@ function Line({ k, v }) {
 function Quick({ icon, label, color, bg, onPress, disabled }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [{ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, alignItems: 'center', gap: 6, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }, shadow]}>
-      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={20} color={color} />
+      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: tint(bg, color), alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={20} color={soft(color)} />
       </View>
       <T w="s" size={13} center>{label}</T>
     </Pressable>

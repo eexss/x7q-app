@@ -59,7 +59,7 @@ export default function NewJamiya() {
         <Label t="المبلغ الشهري لكل عضو" />
         <Row gap={8}>
           {[500, 1000, 2000, 3000].map((a) => (
-            <Pressable key={a} onPress={() => setAmount(a)} style={{ flex: 1, height: 46, borderRadius: 12, justifyContent: 'center', backgroundColor: amount === a ? C.blue : C.white }}>
+            <Pressable key={a} onPress={() => setAmount(a)} style={{ flex: 1, height: 46, borderRadius: 12, justifyContent: 'center', backgroundColor: amount === a ? C.fill : C.card }}>
               <T w="s" color={amount === a ? C.white : C.ink} center>{a.toLocaleString('en-US')}</T>
             </Pressable>
           ))}
@@ -76,7 +76,7 @@ export default function NewJamiya() {
           <Divider />
           <Row gap={8}>
             <Input value={newName} onChangeText={setNewName} placeholder={tr("اسم العضو أو رقم جواله")} style={{ flex: 1, minHeight: 44 }} onSubmitEditing={add} />
-            <Pressable onPress={add} style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="add" size={22} color={C.white} /></Pressable>
+            <Pressable onPress={add} style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="add" size={22} color={C.white} /></Pressable>
           </Row>
           <T size={12} color={C.mut}>في النسخة الحقيقية يصل كل عضو دعوة، ويوافق ويوثّق هويته بنفاذ.</T>
         </Card>
@@ -84,7 +84,7 @@ export default function NewJamiya() {
         <Label t="دورك في الاستلام" />
         <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 6 }}>
           {Array.from({ length: n }, (_, i) => i + 1).map((t) => (
-            <Pressable key={t} onPress={() => setTurn(t)} style={{ width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: myTurn === t ? C.blue : C.white }}>
+            <Pressable key={t} onPress={() => setTurn(t)} style={{ width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: myTurn === t ? C.fill : C.card }}>
               <T w="b" color={myTurn === t ? C.white : C.ink} center>{t}</T>
               <T size={10} color={myTurn === t ? C.onBlue : C.mut} center>{dateAr(addMonths(start, t - 1), false).split(' ')[1]}</T>
             </Pressable>

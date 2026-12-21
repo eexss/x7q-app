@@ -160,7 +160,7 @@ export default function OrderDetail() {
         {order.contractLog.map((x, i) => (
           <Row key={x.step} gap={12} style={{ alignItems: 'flex-start' }}>
             <View style={{ alignItems: 'center', width: 22 }}>
-              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.blue, marginTop: 2, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.fill, marginTop: 2, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="checkmark" size={14} color={C.white} />
               </View>
               {i < order.contractLog.length - 1 && <View style={{ width: 2, flex: 1, minHeight: 28, backgroundColor: C.blueSoft }} />}

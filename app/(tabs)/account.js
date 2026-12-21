@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Screen, Header, T, Row, Card, Button, Logo, Segments } from '../../src/ui';
 import { MenuGroup, MenuItem } from '../../src/components/Menu';
 import { RankBadge, NextRank } from '../../src/components/Rank';
-import { C, shadow } from '../../src/theme';
+import { C, shadow, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
 import { outstanding, noteStatus } from '../../src/domain/orders';
@@ -56,7 +56,7 @@ export default function Account() {
       </Row>
       <Card style={{ gap: 14 }}>
         <Row gap={14}>
-          <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
             <T w="b" size={26} color={C.white} center>{u?.name?.[0] || ''}</T>
           </View>
           <View style={{ flex: 1 }}>
@@ -107,7 +107,7 @@ export default function Account() {
             return (
               <Pressable key={m.id} onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.chip, padding: 12, justifyContent: 'space-between' }}>
                 <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
-                  <Ionicons name={t.icon} size={22} color={t.fg} />
+                  <Ionicons name={t.icon} size={22} color={soft(t.fg)} />
                 </View>
                 <View>
                   {def && state.autopay && <T size={12} color={C.mut}>تلقائية</T>}

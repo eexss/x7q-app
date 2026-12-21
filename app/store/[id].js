@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Button } from '../../src/ui';
-import { C, shadow } from '../../src/theme';
+import { C, shadow, tint, soft } from '../../src/theme';
 import { fmt } from '../../src/format';
 import { storeById, catOf } from '../../src/data/stores';
 import { encodeOrderQR } from '../../src/domain/qr';
@@ -45,7 +45,7 @@ export default function Store() {
         <Header onBack={back} style={{ gap: 4 }}>
           <Row gap={12}>
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={c.icon} size={26} color={c.fg} />
+              <Ionicons name={c.icon} size={26} color={soft(c.fg)} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="b" size={24} color={C.white}>{store.name}</T>
@@ -59,8 +59,8 @@ export default function Store() {
             const q = cart[p.id] || 0;
             return (
               <View key={p.id} style={[{ width: '47.5%', backgroundColor: C.card, borderRadius: 18, padding: 12, gap: 6 }, shadow]}>
-                <View style={{ height: 96, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={p.icon} size={40} color={c.fg} />
+                <View style={{ height: 96, borderRadius: 14, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={p.icon} size={40} color={soft(c.fg)} />
                 </View>
                 <T w="s" size={15} numberOfLines={1}>{p.name}</T>
                 <T w="b" size={16}>{fmt(p.price)}</T>
@@ -68,12 +68,12 @@ export default function Store() {
                   <T w="m" size={11} color={C.blue}>أو 4 × {fmt(round2(p.price / 4))}</T>
                 </View>
                 {q === 0 ? (
-                  <Pressable onPress={() => add(p.id, 1)} style={{ height: 40, borderRadius: 12, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginTop: 4 }}>
+                  <Pressable onPress={() => add(p.id, 1)} style={{ height: 40, borderRadius: 12, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center', marginTop: 4 }}>
                     <T w="s" size={14} color={C.white} center>أضف للسلة</T>
                   </Pressable>
                 ) : (
                   <Row style={{ justifyContent: 'space-between', backgroundColor: C.blueSoft, borderRadius: 12, height: 40, paddingHorizontal: 6, marginTop: 4 }}>
-                    <Pressable onPress={() => add(p.id, 1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+                    <Pressable onPress={() => add(p.id, 1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="add" size={20} color={C.white} />
                     </Pressable>
                     <T w="b" size={16} color={C.blue}>{q}</T>

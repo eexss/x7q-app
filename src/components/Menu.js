@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { T, Row } from '../ui';
-import { C, shadow } from '../theme';
+import { C, shadow, tint, soft } from '../theme';
 import { CHEV } from '../i18n';
 
 // A grouped settings-style list: each row has a coloured icon, a title, an optional value and a chevron.
@@ -18,8 +18,8 @@ export function MenuItem({ icon, fg = C.blue, bg = C.blueSoft, title, sub, value
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ backgroundColor: pressed ? C.chip : C.card })}>
       <Row gap={12} style={{ paddingHorizontal: 16, paddingVertical: 15 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={18} color={fg} />
+        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: tint(bg, fg), alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={icon} size={18} color={soft(fg)} />
         </View>
         <View style={{ flex: 1 }}>
           <T w="s" size={15}>{title}</T>

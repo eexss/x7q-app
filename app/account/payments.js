@@ -3,7 +3,7 @@ import { View, Pressable, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button } from '../../src/ui';
-import { C, shadow } from '../../src/theme';
+import { C, shadow, tint, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { ROWDIR } from '../../src/i18n';
 
@@ -63,15 +63,15 @@ export default function Payments() {
         return (
           <View key={m.id} style={[{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
             <Row gap={12}>
-              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={t.icon} size={20} color={t.fg} />
+              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: tint(t.bg, t.fg), alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={t.icon} size={20} color={soft(t.fg)} />
               </View>
               <View style={{ flex: 1 }}>
                 <T w="s">{t.name}</T>
                 <T size={13} color={C.mut} style={{ writingDirection: 'ltr' }}>{m.last4 ? '•••• ' + m.last4 : 'من محفظة جوالك'}</T>
               </View>
               {def ? (
-                <View style={{ backgroundColor: C.blue, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3 }}>
+                <View style={{ backgroundColor: C.fill, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3 }}>
                   <T w="s" size={12} color={C.white}>الافتراضية</T>
                 </View>
               ) : (
@@ -99,8 +99,8 @@ export default function Payments() {
           <T w="s">اختر نوع طريقة الدفع</T>
           <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
             {Object.entries(TYPES).map(([k, t]) => (
-              <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: t.bg, borderRadius: 14, padding: 12 }}>
-                <Row gap={8}><Ionicons name={t.icon} size={18} color={t.fg} /><T w="s" color={t.fg}>{t.name}</T></Row>
+              <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: tint(t.bg, t.fg), borderRadius: 14, padding: 12 }}>
+                <Row gap={8}><Ionicons name={t.icon} size={18} color={soft(t.fg)} /><T w="s" color={soft(t.fg)}>{t.name}</T></Row>
               </Pressable>
             ))}
           </View>

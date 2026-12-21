@@ -2,7 +2,7 @@ import { Text, View, Pressable, ScrollView, ActivityIndicator } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { C, F, R, shadow } from '../theme';
+import { C, F, R, shadow, isDark } from '../theme';
 import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV } from '../i18n';
 
 // Text follows the app language: right-to-left Arabic or left-to-right English.
@@ -57,19 +57,19 @@ export function Header({ title, sub, onBack, children, style }) {
       {!!title && <T w="b" size={27}>{title}</T>}
       {!!sub && <T size={15} color={C.mut}>{sub}</T>}
       {!!children && (
-        <View style={[{ backgroundColor: C.blue, borderRadius: 26, padding: 22, gap: 6, marginTop: title || onBack ? 8 : 0 }, style]}>{children}</View>
+        <View style={[{ backgroundColor: C.fill, borderRadius: 26, padding: 22, gap: 6, marginTop: title || onBack ? 8 : 0 }, style]}>{children}</View>
       )}
     </View>
   );
 }
 
 export const Card = ({ style, children, tone }) => (
-  <View style={[cardStyle(), tone === 'blue' && { backgroundColor: C.blue }, tone === 'soft' && { backgroundColor: C.blueSoft, shadowOpacity: 0, elevation: 0 }, style]}>{children}</View>
+  <View style={[cardStyle(), tone === 'blue' && { backgroundColor: C.fill }, tone === 'soft' && { backgroundColor: C.blueSoft, shadowOpacity: 0, elevation: 0 }, style]}>{children}</View>
 );
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
-  const bg = { primary: C.blue, secondary: C.blueSoft, ghost: 'transparent', ghostLight: 'transparent', danger: C.bad, light: C.white }[kind];
-  const fg = { primary: C.white, secondary: C.blue, ghost: C.blue, ghostLight: C.white, danger: C.white, light: '#0098EF' }[kind];
+  const bg = { primary: C.fill, secondary: C.blueSoft, ghost: 'transparent', ghostLight: 'transparent', danger: C.bad, light: isDark() ? C.chip : C.white }[kind];
+  const fg = { primary: C.white, secondary: C.blue, ghost: C.blue, ghostLight: C.white, danger: C.white, light: isDark() ? C.ink : C.blue }[kind];
   return (
     <Pressable
       onPress={onPress}
@@ -93,7 +93,7 @@ export function Choice({ on, onPress, disabled, children, style }) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [cardStyle(), { padding: 18, gap: 6, opacity: disabled ? 0.45 : pressed ? 0.9 : 1 }, on && { backgroundColor: C.blue }, style]}
+      style={({ pressed }) => [cardStyle(), { padding: 18, gap: 6, opacity: disabled ? 0.45 : pressed ? 0.9 : 1 }, on && { backgroundColor: C.fill }, style]}
     >
       {typeof children === 'function' ? children(on) : children}
     </Pressable>
@@ -105,7 +105,7 @@ export function Segments({ options, value, onChange }) {
   return (
     <Row gap={6} style={{ backgroundColor: C.card, borderRadius: 16, padding: 5 }}>
       {options.map(([k, label]) => (
-        <Pressable key={k} onPress={() => onChange(k)} style={{ flex: 1, minHeight: 44, borderRadius: 12, justifyContent: 'center', backgroundColor: value === k ? C.blue : 'transparent' }}>
+        <Pressable key={k} onPress={() => onChange(k)} style={{ flex: 1, minHeight: 44, borderRadius: 12, justifyContent: 'center', backgroundColor: value === k ? C.fill : 'transparent' }}>
           <T w="s" size={15} color={value === k ? C.white : C.mut} center>{label}</T>
         </Pressable>
       ))}
@@ -127,7 +127,7 @@ export function Meter({ value, max, color, track }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: track || C.line, overflow: 'hidden', flexDirection: ROWDIR() }}>
-      <View style={{ width: `${pct}%`, backgroundColor: color || C.blue, borderRadius: 4 }} />
+      <View style={{ width: `${pct}%`, backgroundColor: color || C.fill, borderRadius: 4 }} />
     </View>
   );
 }

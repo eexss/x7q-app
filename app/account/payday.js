@@ -31,7 +31,7 @@ export default function PayDay() {
           {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => {
             const on = d === day;
             return (
-              <Pressable key={d} onPress={() => { setDay(d); setSaved(false); }} style={{ width: '12.5%', flexGrow: 1, aspectRatio: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.blue : d === 27 ? C.blueSoft : C.chip }}>
+              <Pressable key={d} onPress={() => { setDay(d); setSaved(false); }} style={{ width: '12.5%', flexGrow: 1, aspectRatio: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.fill : d === 27 ? C.blueSoft : C.chip }}>
                 <T w={on ? 'b' : 's'} size={15} color={on ? C.white : C.ink} center>{d}</T>
               </Pressable>
             );

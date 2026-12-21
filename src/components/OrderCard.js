@@ -26,7 +26,7 @@ export default function OrderCard({ order, today }) {
     >
       <Row style={{ justifyContent: 'space-between' }}>
         <Row gap={10} style={{ flex: 1 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="bag-handle" size={20} color={C.white} />
           </View>
           <View style={{ flex: 1 }}>

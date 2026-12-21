@@ -2,7 +2,7 @@ import { View, Pressable, Share } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button, Meter } from '../../src/ui';
-import { C } from '../../src/theme';
+import { C, tint, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt } from '../../src/format';
 import { GROUP_DEALS, storeById, catOf } from '../../src/data/stores';
@@ -36,9 +36,9 @@ export default function Group() {
       <Header title="شراء جماعي" sub={`كلما اكتمل العدد، حصل الجميع على خصم ${deal.off}%`} onBack={back} />
 
       <Card style={{ gap: 10 }}>
-        <View style={{ height: 140, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={p.icon} size={60} color={c.fg} />
-          <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: C.blue, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 }}>
+        <View style={{ height: 140, borderRadius: 14, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={p.icon} size={60} color={soft(c.fg)} />
+          <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: C.fill, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 }}>
             <T w="b" size={13} color={C.white}>خصم {deal.off}% للمجموعة</T>
           </View>
         </View>
@@ -63,7 +63,7 @@ export default function Group() {
             const name = i === 0 ? 'أنت' : FRIENDS[(i - 1) % FRIENDS.length];
             return (
               <View key={i} style={{ alignItems: 'center', gap: 2, width: 52 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: filled ? C.blue : C.chip, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: filled ? C.fill : C.chip, alignItems: 'center', justifyContent: 'center' }}>
                   {filled ? <T w="b" color={C.white} center>{name[0]}</T> : <Ionicons name="person-add-outline" size={18} color={C.mut} />}
                 </View>
                 <T size={11} color={filled ? C.ink : C.mut} center>{filled ? name : 'متاح'}</T>

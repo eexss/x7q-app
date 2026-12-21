@@ -53,7 +53,7 @@ export default function Jamiyas() {
           <Pressable key={j.id} onPress={() => router.push(`/jamiya/${j.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 8, opacity: pressed ? 0.85 : 1 }, shadow]}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Row gap={10}>
-                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="people" size={20} color={C.white} />
                 </View>
                 <View>

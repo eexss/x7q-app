@@ -114,7 +114,7 @@ export default function Sharia() {
               <View key={t} style={{ gap: 4 }}>
                 {i > 0 && <Divider />}
                 <Row gap={8}>
-                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
                     <T w="b" size={12} color={C.white} center>{i + 1}</T>
                   </View>
                   <T w="s">{t}</T>

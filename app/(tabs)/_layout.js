@@ -35,7 +35,7 @@ export default function TabsLayout() {
       options={{
         title: 'امسح',
         tabBarIcon: () => (
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginTop: -22, borderWidth: 4, borderColor: C.tabBar }}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center', marginTop: -22, borderWidth: 4, borderColor: C.tabBar }}>
             <Ionicons name="qr-code" size={22} color={C.white} />
           </View>
         ),

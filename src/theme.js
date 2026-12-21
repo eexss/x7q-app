@@ -23,29 +23,36 @@ const LIGHT = {
   tabBar: '#FFFFFF',
   shadow: '#3B3320',
   homeCard: '#0098EF',    // next payment and scan cards on Home
+  fill: '#0098EF',        // filled buttons and selected options
+  okFill: '#14804F',      // filled green behind white text
 };
 
+// Dark mode, following common dark-mode practice: a very dark tone (not pure black) at the bottom,
+// lighter surfaces for higher elements, softer and less saturated colors, and no heavy shadows.
 const DARK = {
   ...LIGHT,
-  blue: '#0098EF',
-  blue2: '#7CC8F5',
-  blueSoft: '#0F3350',
-  ground: '#0F1320',
-  card: '#1A2030',
-  chip: '#252C3E',
+  blue: '#5AB6F2',        // lighter, softer blue for text and icons on dark
+  blue2: '#8CCBF5',
+  fill: '#1D7EC2',        // calmer blue for filled buttons, keeps white text readable
+  blueSoft: '#17314A',
+  onBlue: '#D8ECFB',
+  ground: '#0F1320',      // the darkest layer
+  card: '#191F2D',        // one step up
+  chip: '#242B3C',        // things inside cards, one more step up
   ink: '#ECEFF6',
-  mut: '#9CA4B7',
+  mut: '#9EA6B8',
   line: '#2A3144',
-  ok: '#3DBE85',
-  okSoft: '#16352A',
-  warn: '#F0B24E',
-  warnSoft: '#3A2D14',
-  bad: '#FF6E61',
-  badSoft: '#3E1C1C',
+  ok: '#5CC497',
+  okSoft: '#173328',
+  warn: '#E9B86C',
+  warnSoft: '#362C18',
+  bad: '#F08A80',
+  badSoft: '#3A201F',
   beige: '#E3DFD3',
   tabBar: '#1E2536',
   shadow: '#000000',
-  homeCard: '#1A2030',    // same as cards, like "nothing due today"
+  homeCard: '#191F2D',    // same as cards, like "nothing due today"
+  okFill: '#1F7F55',
 };
 
 export const C = { ...LIGHT };
@@ -58,7 +65,8 @@ export function applyTheme(m) {
   mode = next;
   Object.assign(C, next === 'dark' ? DARK : LIGHT);
   shadow.shadowColor = C.shadow;
-  shadow.shadowOpacity = next === 'dark' ? 0.25 : 0.05;
+  shadow.shadowOpacity = next === 'dark' ? 0 : 0.05; // in the dark, depth comes from lighter surfaces
+  shadow.elevation = next === 'dark' ? 0 : 2;
 }
 
 export const F = {
@@ -77,3 +85,18 @@ export const shadow = {
   shadowOffset: { width: 0, height: 4 },
   elevation: 2,
 };
+
+// A colored box behind an icon: its pastel in light mode, a dark tint of the icon's own color in dark mode.
+const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : null);
+export function tint(bg, fg) {
+  if (mode !== 'dark') return bg;
+  const h = hex(fg);
+  return h ? h + '2E' : C.chip;
+}
+// The icon's color: unchanged in light mode, lifted toward white in dark mode so it reads softly.
+export function soft(fg) {
+  const h = hex(fg);
+  if (mode !== 'dark' || !h) return fg;
+  const mix = (i) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.6 + 255 * 0.4).toString(16).padStart(2, '0');
+  return '#' + mix(1) + mix(3) + mix(5);
+}

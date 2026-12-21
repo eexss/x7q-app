@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Meter } from '../../src/ui';
-import { C } from '../../src/theme';
+import { C, tint, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt } from '../../src/format';
 import { LEVELS, LEVEL_PERKS } from '../../src/domain/features';
@@ -21,7 +21,7 @@ export default function Trust() {
     <Screen>
       <Header title="سلّم الثقة" sub="كل قسط تدفعه في موعده يرفعك درجة" onBack={back}>
         <Row gap={12} style={{ marginTop: 12 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: trust.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: tint(trust.bg, trust.color), alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={trust.id === 'diamond' ? 'diamond' : 'medal'} size={34} color={trust.color} />
           </View>
           <View style={{ flex: 1 }}>
@@ -47,7 +47,7 @@ export default function Trust() {
           <Card key={l.id} style={i === idx ? { borderWidth: 2, borderColor: l.color } : undefined}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Row gap={10}>
-                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: l.bg, alignItems: 'center', justifyContent: 'center', opacity: reached ? 1 : 0.5 }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: tint(l.bg, l.color), alignItems: 'center', justifyContent: 'center', opacity: reached ? 1 : 0.5 }}>
                   <Ionicons name={reached ? 'medal' : 'lock-closed'} size={22} color={l.color} />
                 </View>
                 <View>

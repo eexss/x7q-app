@@ -65,7 +65,7 @@ export default function Jamiya() {
               {i > 0 && <Divider />}
               <Row style={{ justifyContent: 'space-between', paddingVertical: 10 }}>
                 <Row gap={10}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: me ? C.ok : past ? C.blue : C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: me ? C.okFill : past ? C.fill : C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
                     {me ? <Ionicons name="gift" size={18} color={C.white} /> : <T w="b" color={past ? C.white : C.blue} center>{m.receiver[0]}</T>}
                   </View>
                   <View>

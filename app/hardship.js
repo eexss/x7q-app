@@ -81,7 +81,7 @@ export default function Hardship() {
 
       {done ? (
         <Card style={{ backgroundColor: C.okSoft, shadowOpacity: 0, alignItems: 'center', paddingVertical: 24 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.okFill, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="checkmark" size={36} color={C.white} />
           </View>
           <T w="b" size={20} color={C.ok} center>تم قبول مهلة شهر</T>
@@ -118,7 +118,7 @@ export default function Hardship() {
             {REASONS.map(([icon, r]) => {
               const on = reason === r;
               return (
-                <Pressable key={r} onPress={() => setReason(r)} style={{ flexBasis: '48%', flexGrow: 1, borderRadius: 14, padding: 12, backgroundColor: on ? C.blue : C.card }}>
+                <Pressable key={r} onPress={() => setReason(r)} style={{ flexBasis: '48%', flexGrow: 1, borderRadius: 14, padding: 12, backgroundColor: on ? C.fill : C.card }}>
                   <Row gap={8}>
                     <Ionicons name={icon} size={18} color={on ? C.white : C.blue} />
                     <T w="m" size={14} color={on ? C.white : C.ink}>{r}</T>
@@ -201,7 +201,7 @@ export default function Hardship() {
 function Step({ n, title }) {
   return (
     <Row gap={10} style={{ marginTop: 4 }}>
-      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
         <T w="b" size={14} color={C.white} center>{n}</T>
       </View>
       <T w="s" size={17}>{title}</T>

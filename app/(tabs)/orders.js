@@ -117,7 +117,7 @@ export default function Orders() {
         <>
           <Row gap={8}>
             {[['active', 'الحالية'], ['done', 'المكتملة']].map(([k, label]) => (
-              <Pressable key={k} onPress={() => setTab(k)} style={{ paddingHorizontal: 16, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: tab === k ? C.ink : C.white }}>
+              <Pressable key={k} onPress={() => setTab(k)} style={{ paddingHorizontal: 16, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: tab === k ? C.ink : C.card }}>
                 <T w="s" size={14} color={tab === k ? C.white : C.ink}>{label}</T>
               </Pressable>
             ))}

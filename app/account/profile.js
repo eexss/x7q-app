@@ -49,7 +49,7 @@ export default function Profile() {
         <T size={13} color={C.mut}>تساعدنا على تحديد حد يناسب قدرتك على السداد. في النسخة الحقيقية يُتحقق منها إلكترونيًا.</T>
         <Row gap={8} style={{ flexWrap: 'wrap' }}>
           {['حكومي', 'خاص', 'عسكري', 'متقاعد', 'أعمال حرة'].map((x) => (
-            <Pressable key={x} onPress={() => set('sector')(x)} style={{ paddingHorizontal: 14, height: 38, borderRadius: 19, justifyContent: 'center', backgroundColor: f.sector === x ? C.blue : C.white }}>
+            <Pressable key={x} onPress={() => set('sector')(x)} style={{ paddingHorizontal: 14, height: 38, borderRadius: 19, justifyContent: 'center', backgroundColor: f.sector === x ? C.fill : C.card }}>
               <T w="s" size={14} color={f.sector === x ? C.white : C.ink}>{x}</T>
             </Pressable>
           ))}

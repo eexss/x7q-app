@@ -2,7 +2,7 @@ import { View, Pressable, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card } from '../../src/ui';
-import { C } from '../../src/theme';
+import { C, tint, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt } from '../../src/format';
 import { roundUp } from '../../src/domain/features';
@@ -51,7 +51,7 @@ export default function Charity() {
         {[1, 5, 10].map((st) => {
           const on = c.step === st;
           return (
-            <Pressable key={st} onPress={() => setCharity({ step: st })} style={{ flex: 1, backgroundColor: on ? C.ok : C.white, borderRadius: 14, padding: 12, alignItems: 'center', gap: 2 }}>
+            <Pressable key={st} onPress={() => setCharity({ step: st })} style={{ flex: 1, backgroundColor: on ? C.okFill : C.card, borderRadius: 14, padding: 12, alignItems: 'center', gap: 2 }}>
               <T w="b" size={17} color={on ? C.white : C.ink} center>{st} {st === 1 ? 'ريال' : 'ريالات'}</T>
               <T size={12} color={on ? '#DFF3E8' : C.mut} center>{fmt(example)} ← صدقة {fmt(roundUp(example, st))}</T>
             </Pressable>
@@ -64,10 +64,10 @@ export default function Charity() {
         {CAUSES.map((x) => {
           const on = c.cause === x.id;
           return (
-            <Pressable key={x.id} onPress={() => setCharity({ cause: x.id })} style={{ backgroundColor: on ? x.fg : C.white, borderRadius: 16, padding: 12 }}>
+            <Pressable key={x.id} onPress={() => setCharity({ cause: x.id })} style={{ backgroundColor: on ? x.fg : C.card, borderRadius: 16, padding: 12 }}>
               <Row gap={12}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: on ? 'rgba(255,255,255,0.2)' : x.bg, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={x.icon} size={20} color={on ? C.white : x.fg} />
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: on ? 'rgba(255,255,255,0.2)' : tint(x.bg, x.fg), alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={x.icon} size={20} color={on ? C.white : soft(x.fg)} />
                 </View>
                 <T w="s" color={on ? C.white : C.ink} style={{ flex: 1 }}>{x.name}</T>
                 {on && <Ionicons name="checkmark-circle" size={22} color={C.white} />}
