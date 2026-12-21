@@ -54,7 +54,7 @@ export default function Profile() {
             </Pressable>
           ))}
         </Row>
-        <Field label="الدخل الشهري (ر.س)" value={f.income} onChangeText={(v) => set('income')(v.replace(/\D/g, '').slice(0, 7))} placeholder={tr("مثال: 9000")} keyboardType="number-pad" ltr />
+        <Field label={'الدخل الشهري (\u20C1)'} value={f.income} onChangeText={(v) => set('income')(v.replace(/\D/g, '').slice(0, 7))} placeholder={tr("مثال: 9000")} keyboardType="number-pad" ltr />
 
         {msg && (
           <Row style={{ backgroundColor: msg[0] === 'ok' ? C.okSoft : C.badSoft, borderRadius: 12, padding: 12 }}>

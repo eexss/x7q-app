@@ -113,7 +113,7 @@ const EN = {
   // Profile
   'تم حفظ التعديلات': 'Changes saved', 'الملف الشخصي': 'Profile', 'بياناتك تُستخدم للتواصل والشحن فقط': 'Your details are used only for contact and delivery',
   'مثال: الرياض': 'e.g. Riyadh', 'العنوان الوطني (للشحن)': 'National address (for delivery)', 'رقم المبنى، الشارع، الحي، الرمز البريدي': 'Building no., street, district, postal code',
-  'حكومي': 'Government', 'خاص': 'Private', 'عسكري': 'Military', 'متقاعد': 'Retired', 'أعمال حرة': 'Self-employed', 'الدخل الشهري (ر.س)': 'Monthly income (SAR)', 'مثال: 9000': 'e.g. 9000',
+  'حكومي': 'Government', 'خاص': 'Private', 'عسكري': 'Military', 'متقاعد': 'Retired', 'أعمال حرة': 'Self-employed', 'الدخل الشهري (\u20C1)': 'Monthly income (\u20C1)', 'مثال: 9000': 'e.g. 9000',
   'حفظ التعديلات': 'Save changes', 'مأخوذ من نفاذ ولا يمكن تعديله': 'From Nafath — can’t be edited', 'رقم الهوية': 'ID number',
   'تساعدنا على تحديد حد يناسب قدرتك على السداد. في النسخة الحقيقية يُتحقق منها إلكترونيًا.': 'Helps us set a limit you can comfortably repay. In the real version it’s verified electronically.',
 
@@ -306,8 +306,11 @@ const PATTERNS = Object.keys(EN)
   .sort((a, b) => b.replace(/\{x\}/g, '').length - a.replace(/\{x\}/g, '').length)
   .map((k) => [new RegExp('^' + k.split('{x}').map(esc).join('(.+?)') + '$'), EN[k]]);
 
+// In English the riyal sign goes before the amount (⃁ 21.20); Arabic keeps 21.20 ⃁, which reads with the sign on the left.
+const riyalFirst = (s) => s.replace(/([\d][\d,.]*) \u20C1/g, '\u20C1 $1');
+
 const tidy = (s) => {
-  let out = s.replace(/ر\.س/g, 'SAR').replace(/·/g, '·');
+  let out = riyalFirst(s.replace(/ر\.س/g, 'SAR')).replace(/·/g, '·');
   MONTHS_AR.forEach((m, i) => { out = out.split(m).join(MONTHS_EN[i]); });
   return out;
 };
@@ -331,7 +334,8 @@ function lookup(s, depth) {
 
 // Translate one string for the current language.
 export function tr(s) {
-  if (current !== 'en' || typeof s !== 'string' || !/[\u0600-\u06FF]/.test(s)) return s;
+  if (current !== 'en' || typeof s !== 'string') return s;
+  if (!/[\u0600-\u06FF]/.test(s)) return s.includes('\u20C1') ? riyalFirst(s) : s;
   return tidy(lookup(s, 0));
 }
 

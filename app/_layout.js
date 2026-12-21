@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../src/store';
 import { C } from '../src/theme';
@@ -9,7 +10,9 @@ import { C } from '../src/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const ready = true; // the system font needs no loading
+  // The system font needs no loading; only the small riyal-sign font does.
+  const [loaded, error] = useFonts({ SaudiRiyal: require('../assets/fonts/SaudiRiyal.ttf'), 'SaudiRiyal-Bold': require('../assets/fonts/SaudiRiyal-Bold.ttf') });
+  const ready = loaded || !!error;
 
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;

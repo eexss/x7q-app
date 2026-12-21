@@ -165,3 +165,11 @@ test('eligibility uses the reduced limit when a date is given', () => {
   assert.equal(checkEligibility(three, 1600, 'p4').ok, true);        // without a date: full limit
   assert.equal(checkEligibility(three, 1600, 'p4', day).ok, false);  // 1200 owed > 1125
 });
+
+import { fmt, RIYAL } from '../src/domain/money.js';
+test('amounts carry the Saudi riyal sign (U+20C1)', () => {
+  assert.equal(RIYAL, '\u20C1');
+  assert.equal(fmt(21.2), '21.20 \u20C1');
+  assert.equal(fmt(14530.2), '14,530.20 \u20C1');
+  assert.equal(fmt(0), '0 \u20C1');
+});

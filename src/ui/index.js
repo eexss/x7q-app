@@ -4,12 +4,25 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { C, F, W, R, shadow, isDark } from '../theme';
+import { RIYAL } from '../domain/money';
 import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV } from '../i18n';
 
 // Inside a top summary card, white text and on-blue text take that card's own colors,
 // so the card can be a light blue (light mode) or a dark card (dark mode) without editing each screen.
 const HeroCtx = createContext(false);
 export const heroColor = (color) => (color === C.white ? C.onHero : color === C.onBlue ? C.onHero2 : color);
+
+// System fonts may not have the new riyal sign yet, so each one is drawn in the bundled riyal font.
+function withRiyal(node, bold) {
+  const one = (s, k) => {
+    if (typeof s !== 'string' || !s.includes(RIYAL)) return s;
+    const parts = s.split(RIYAL);
+    return parts.flatMap((p, i) => (i === 0 ? [p] : [<Text key={`${k}-${i}`} style={{ fontFamily: bold ? 'SaudiRiyal-Bold' : 'SaudiRiyal', fontWeight: 'normal' }}>{RIYAL}</Text>, p])).filter((p) => p !== '');
+  };
+  if (typeof node === 'string') return node.includes(RIYAL) ? one(node, 'r') : node;
+  if (Array.isArray(node)) return node.flatMap((c, i) => one(c, 'r' + i));
+  return node;
+}
 
 // Text follows the app language: right-to-left Arabic or left-to-right English.
 export function T({ w = 'r', size = 16, color, center, style, children, ...rest }) {
@@ -20,7 +33,7 @@ export function T({ w = 'r', size = 16, color, center, style, children, ...rest 
       {...rest}
       style={[{ fontFamily: F[w], fontWeight: w === 'b' && size >= 24 ? '700' : W[w], fontSize: size, color: color || C.ink, textAlign: center ? 'center' : TALIGN(), writingDirection: WDIR(), lineHeight: Math.round(size * 1.6) }, style]}
     >
-      {trChildren(children)}
+      {withRiyal(trChildren(children), w === 'b' || w === 's')}
     </Text>
   );
 }
