@@ -24,25 +24,26 @@ const LIGHT = {
   shadow: '#3B3320',
 };
 
+// Dark mode is a deep warm brown drawn from the logo's beige, not a cold navy.
 const DARK = {
   ...LIGHT,
   blue: '#0098EF',
   blue2: '#7CC8F5',
-  blueSoft: '#0F3350',
-  ground: '#0F1320',
-  card: '#1A2030',
-  chip: '#252C3E',
-  ink: '#ECEFF6',
-  mut: '#9CA4B7',
-  line: '#2A3144',
-  ok: '#3DBE85',
-  okSoft: '#16352A',
+  blueSoft: '#1E3340',
+  ground: '#1B1915',      // the beige, darkened
+  card: '#27241E',
+  chip: '#332F28',
+  ink: '#F2EDE3',         // beige-white text
+  mut: '#AFA796',
+  line: '#3A352C',
+  ok: '#4CC08A',
+  okSoft: '#1E3328',
   warn: '#F0B24E',
-  warnSoft: '#3A2D14',
-  bad: '#FF6E61',
-  badSoft: '#3E1C1C',
+  warnSoft: '#3A2E17',
+  bad: '#FF7466',
+  badSoft: '#3E211D',
   beige: '#E3DFD3',
-  tabBar: '#1E2536',
+  tabBar: '#2C2922',
   shadow: '#000000',
 };
 
