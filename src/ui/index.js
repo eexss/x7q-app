@@ -132,11 +132,13 @@ export function Meter({ value, max, color, track }) {
   );
 }
 
-// The Pay leeway mark, redrawn from the logo. `light` draws it in white for blue backgrounds.
+// The Pay leeway mark, redrawn from the logo: the tail is the logo blue at 55% opacity,
+// so the background shows through it exactly as in the transparent logo file.
+// `light` draws it in white for blue backgrounds.
 export function Mark({ size = 40, light }) {
   return (
     <Svg width={size * 0.7} height={size} viewBox="0 0 380 540">
-      <Path d="M0 377 L224 377 L224 513 Q224 540 198 529 L8 390 Q0 384 0 377 Z" fill={light ? 'rgba(255,255,255,0.55)' : '#678BDA'} />
+      <Path d="M0 377 L224 377 L224 513 Q224 540 198 529 L8 390 Q0 384 0 377 Z" fill={light ? C.white : '#0146E0'} fillOpacity={0.55} />
       <Path d="M0 35 Q0 0 35 0 L190 0 A188.5 188.5 0 0 1 190 377 L0 377 Z" fill={light ? C.white : C.blueDeep} />
     </Svg>
   );
