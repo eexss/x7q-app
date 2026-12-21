@@ -1,0 +1,95 @@
+import { PLANS, LIMITS, buildSchedule, grandTotal } from './plans.js';
+import { addMonths } from './dates.js';
+import { toH, fromH } from './money.js';
+
+let seq = 0;
+const newId = () => 'PL' + Date.now().toString(36).toUpperCase().slice(-5) + (++seq).toString(36).toUpperCase();
+
+const MURABAHA_STEPS = ['promise', 'purchase', 'possession', 'sale', 'shipping'];
+const P4_STEPS = ['request', 'paid_merchant'];
+
+export const STEP_TEXT = {
+  promise: { t: 'وعدك بالشراء', d: 'طلبت من Pay leeway شراء السلعة لك. هذا وعد وليس عقد بيع.' },
+  purchase: { t: 'Pay leeway تشتري من التاجر', d: 'تُصدر الفاتورة باسم Pay leeway وتُحدَّد القطعة بعينها.' },
+  possession: { t: 'القبض والضمان', d: 'يفرز التاجر القطعة لـ Pay leeway وتصبح على ضمانها: لو تلفت الآن فالخسارة عليها لا عليك.' },
+  sale: { t: 'البيع لك بثمن معلوم', d: 'تبيعك Pay leeway السلعة بثمن ثابت مقسّط لا يزيد أبدًا.' },
+  shipping: { t: 'الشحن إليك', d: 'يشحن التاجر السلعة إليك نيابةً عن Pay leeway.' },
+  request: { t: 'طلب السداد عنك', d: 'طلبت من Pay leeway أن تسدد للتاجر عنك.' },
+  paid_merchant: { t: 'السداد للتاجر', d: 'سددت Pay leeway الثمن كاملًا للتاجر، وتسدد أنت على 4 دفعات بلا أي زيادة.' },
+};
+
+export function createOrder({ merchant, items, total, planId, now }) {
+  const p = PLANS[planId];
+  if (!p) throw new Error('unknown plan');
+  const { grand, installments } = buildSchedule(total, planId, now);
+  const steps = p.contract === 'murabaha' ? MURABAHA_STEPS : P4_STEPS;
+  return {
+    id: newId(),
+    merchant,
+    items,
+    total,
+    planId,
+    contract: p.contract,
+    grand,
+    installments,
+    created: now,
+    contractLog: steps.map((step) => ({ step, at: now })),
+    hardship: [],
+  };
+}
+
+const unpaidH = (o) => o.installments.filter((i) => !i.paid).reduce((s, i) => s + toH(i.amount), 0);
+
+export function remaining(order) {
+  return fromH(unpaidH(order));
+}
+
+export function outstanding(orders, kind) {
+  return fromH(orders.filter((o) => PLANS[o.planId].kind === kind).reduce((s, o) => s + unpaidH(o), 0));
+}
+
+export function checkEligibility(orders, total, planId) {
+  const p = PLANS[planId];
+  const grand = grandTotal(total, planId);
+  // Only the part not paid at checkout adds to what the customer owes.
+  const { installments } = buildSchedule(total, planId, '2000-01-01');
+  const newDebtH = installments.slice(1).reduce((s, i) => s + toH(i.amount), 0);
+  const availableH = toH(LIMITS[p.kind]) - toH(outstanding(orders, p.kind));
+  return { ok: total > 0 && newDebtH <= availableH, available: fromH(Math.max(0, availableH)), grand };
+}
+
+export function payNext(order, now) {
+  let done = false;
+  return {
+    ...order,
+    installments: order.installments.map((i) => {
+      if (!done && !i.paid) { done = true; return { ...i, paid: true, paidAt: now }; }
+      return i;
+    }),
+  };
+}
+
+export function payAll(order, now) {
+  return { ...order, installments: order.installments.map((i) => (i.paid ? i : { ...i, paid: true, paidAt: now })) };
+}
+
+// Grace for a customer in hardship: unpaid due dates move later, amounts never change.
+export function applyHardship(order, months, now, reason = '') {
+  if (![1, 2, 3].includes(months)) throw new Error('months must be 1, 2 or 3');
+  return {
+    ...order,
+    installments: order.installments.map((i) => (i.paid ? i : { ...i, due: addMonths(i.due, months) })),
+    hardship: [...(order.hardship || []), { at: now, months, reason }],
+  };
+}
+
+export function instStatus(inst, todayYmd) {
+  if (inst.paid) return 'paid';
+  if (inst.due < todayYmd) return 'overdue';
+  if (inst.due === todayYmd) return 'due';
+  return 'upcoming';
+}
+
+export function isDone(order) {
+  return order.installments.every((i) => i.paid);
+}

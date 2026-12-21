@@ -1,24 +1,56 @@
 {
   "expo": {
-    "name": "payleeway-app",
-    "slug": "payleeway-app",
+    "name": "Pay leeway",
+    "slug": "payleeway",
+    "scheme": "payleeway",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.payleeway.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "نستخدم الكاميرا لمسح رمز الدفع في المتجر.",
+        "NSFaceIDUsageDescription": "نستخدم Face ID لتأكيد عمليات الشراء والسداد."
+      }
     },
     "android": {
+      "package": "com.payleeway.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E3DFD3",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundImage": "./assets/android-icon-background.png"
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#E3DFD3"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "نستخدم الكاميرا لمسح رمز الدفع في المتجر."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "نستخدم Face ID لتأكيد عمليات الشراء والسداد."
+        }
+      ]
+    ]
   }
 }
