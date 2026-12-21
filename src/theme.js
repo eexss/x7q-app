@@ -88,7 +88,9 @@ export function applyTheme(m) {
 
 // Type: the phone's own system font. On iPhone that is Apple's SF Arabic and SF Pro, already on the device
 // (Apple's license allows using it as the system font, not bundling it). The web preview asks for the same font.
-const SYSTEM = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "SF Arabic", "SF Pro Text", system-ui, "Segoe UI", Tahoma, sans-serif' : undefined;
+// iPhone app: no font name at all means the system font, which iOS draws in SF Arabic for Arabic and SF Pro for Latin.
+// Web preview: ask for SF Arabic by name first, because Chrome-based browsers otherwise fall back to Geeza Pro for Arabic.
+const SYSTEM = Platform.OS === 'web' ? '"SF Arabic", "SF Pro AR Text", -apple-system, system-ui, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif' : undefined;
 export const F = { r: SYSTEM, m: SYSTEM, s: SYSTEM, b: SYSTEM };
 // Lighter weights than before: semibold reads as medium, bold as semibold.
 export const W = { r: '400', m: '500', s: '500', b: '600' };
