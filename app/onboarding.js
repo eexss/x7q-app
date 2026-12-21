@@ -44,9 +44,9 @@ export default function Onboarding() {
 
   if (step === 'welcome') {
     return (
-      <Screen blue style={{ paddingTop: 40, gap: 22 }}>
-        <Logo size={64} light />
-        <T w="b" size={28} color={C.white} center style={{ marginTop: 10 }}>قسّط مشترياتك بما يُرضيك</T>
+      <Screen style={{ paddingTop: 40, gap: 22 }}>
+        <Logo size={64} />
+        <T w="b" size={28} color={C.ink} center style={{ marginTop: 10 }}>قسّط مشترياتك بما يُرضيك</T>
         <View style={{ gap: 12 }}>
           {POINTS.map(([icon, t, d]) => (
             <Card key={t}>
@@ -62,15 +62,15 @@ export default function Onboarding() {
             </Card>
           ))}
         </View>
-        <Button title="ابدأ" kind="light" onPress={() => setStep('id')} />
-        <T size={13} color={C.onBlue} center>نسخة تجريبية — لا تُستخدم فيها أموال أو بيانات حقيقية</T>
+        <Button title="ابدأ" kind="primary" onPress={() => setStep('id')} />
+        <T size={13} color={C.mut} center>نسخة تجريبية — لا تُستخدم فيها أموال أو بيانات حقيقية</T>
       </Screen>
     );
   }
 
   if (step === 'id') {
     return (
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.blue }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Screen>
           <Header title="تسجيل الدخول عبر نفاذ" sub="نتحقق من هويتك عبر النفاذ الوطني الموحد. في هذه النسخة التجريبية تتم محاكاة الخطوة فقط." onBack={() => setStep('welcome')} />
           <Field label="الاسم" value={name} onChangeText={setName} placeholder={tr("مثال: محمد أحمد")} />
@@ -83,15 +83,15 @@ export default function Onboarding() {
   }
 
   return (
-    <Screen blue style={{ paddingTop: 50, gap: 18 }}>
-      <T w="b" size={24} color={C.white} center>افتح تطبيق نفاذ</T>
-      <T color={C.onBlue} center>اختر الرقم الظاهر أدناه في تطبيق نفاذ لتأكيد دخولك</T>
+    <Screen style={{ paddingTop: 50, gap: 18 }}>
+      <T w="b" size={24} color={C.ink} center>افتح تطبيق نفاذ</T>
+      <T color={C.mut} center>اختر الرقم الظاهر أدناه في تطبيق نفاذ لتأكيد دخولك</T>
       <View style={{ alignSelf: 'center', width: 150, height: 150, borderRadius: 75, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginVertical: 10 }}>
         <T w="b" size={60} color={C.blue} center>{code}</T>
       </View>
-      <T size={14} color={C.onBlue} center>{waiting ? 'بانتظار موافقتك في نفاذ…' : 'محاكاة: اضغط الزر كأنك وافقت في نفاذ'}</T>
-      <Button title="تمت الموافقة في نفاذ" kind="light" onPress={done} disabled={waiting} />
-      <Button title="إلغاء" kind="ghostLight" onPress={() => setStep('id')} />
+      <T size={14} color={C.mut} center>{waiting ? 'بانتظار موافقتك في نفاذ…' : 'محاكاة: اضغط الزر كأنك وافقت في نفاذ'}</T>
+      <Button title="تمت الموافقة في نفاذ" kind="primary" onPress={done} disabled={waiting} />
+      <Button title="إلغاء" kind="ghost" onPress={() => setStep('id')} />
     </Screen>
   );
 }

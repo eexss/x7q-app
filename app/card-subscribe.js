@@ -68,10 +68,10 @@ export default function Subscribe() {
 
   if (step === 'processing') {
     return (
-      <Screen blue scroll={false} style={{ justifyContent: 'center', alignItems: 'center', gap: 18 }}>
-        <ActivityIndicator size="large" color={C.white} />
-        <T w="s" size={18} color={C.white} center>نجهّز بطاقتك…</T>
-        <T color={C.onBlue} center>نتحقق من الدفع ونصدر بطاقتك الرقمية</T>
+      <Screen scroll={false} style={{ justifyContent: 'center', alignItems: 'center', gap: 18 }}>
+        <ActivityIndicator size="large" color={C.blue} />
+        <T w="s" size={18} color={C.ink} center>نجهّز بطاقتك…</T>
+        <T color={C.mut} center>نتحقق من الدفع ونصدر بطاقتك الرقمية</T>
       </Screen>
     );
   }
@@ -213,11 +213,11 @@ function Reveal({ card, name, plan, platinum, onWallet, onDone, wallet }) {
   const sweepX = sweep.interpolate({ inputRange: [0, 1], outputRange: [-420, 420] });
 
   return (
-    <Screen blue style={{ justifyContent: 'center', gap: 20, paddingTop: 40 }}>
+    <Screen style={{ justifyContent: 'center', gap: 20, paddingTop: 40 }}>
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Ionicons name="sparkles" size={30} color="#E8C772" />
-        <T w="b" size={26} color={C.white} center>مبروك! بطاقتك جاهزة</T>
-        <T color={C.onBlue} center>{platinum ? 'البطاقة البلاتينية مجانًا لرتبتك الماسية' : `اشتراك ${plan?.name} · قسّط في أي محل بلا زيادة`}</T>
+        <T w="b" size={26} color={C.ink} center>مبروك! بطاقتك جاهزة</T>
+        <T color={C.mut} center>{platinum ? 'البطاقة البلاتينية مجانًا لرتبتك الماسية' : `اشتراك ${plan?.name} · قسّط في أي محل بلا زيادة`}</T>
       </View>
 
       <View style={{ paddingHorizontal: 6 }}>
@@ -232,16 +232,16 @@ function Reveal({ card, name, plan, platinum, onWallet, onDone, wallet }) {
 
       <Animated.View style={{ gap: 12, opacity: rest, transform: [{ translateY: rest.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] }}>
         {card.inWallet ? (
-          <Row gap={8} style={{ justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12 }}>
-            <Ionicons name="checkmark-circle" size={20} color={C.white} />
-            <T w="s" color={C.white}>مضافة إلى Apple Wallet</T>
+          <Row gap={8} style={{ justifyContent: 'center', backgroundColor: C.okSoft, borderRadius: 14, padding: 12 }}>
+            <Ionicons name="checkmark-circle" size={20} color={C.ok} />
+            <T w="s" color={C.ok}>مضافة إلى Apple Wallet</T>
           </Row>
         ) : (
           <WalletButton onPress={onWallet} />
         )}
-        <T size={13} color={C.onBlue} center>بعد إضافتها ادفع عبر Apple Pay بلمسة من جوالك أو ساعتك</T>
-        <Button title="إدارة البطاقة" kind="light" onPress={onDone} />
-        <Button title="لاحقًا" kind="ghostLight" onPress={onDone} />
+        <T size={13} color={C.mut} center>بعد إضافتها ادفع عبر Apple Pay بلمسة من جوالك أو ساعتك</T>
+        <Button title="إدارة البطاقة" kind="primary" onPress={onDone} />
+        <Button title="لاحقًا" kind="ghost" onPress={onDone} />
       </Animated.View>
       {wallet}
     </Screen>

@@ -25,7 +25,7 @@ export default function Profile() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.blue }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
         <Header title="الملف الشخصي" sub="بياناتك تُستخدم للتواصل والشحن فقط" onBack={back} />
 
