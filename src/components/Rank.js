@@ -9,7 +9,7 @@ import { isDark } from '../theme';
 export function RankBadge({ trust, size = 'm' }) {
   const small = size === 's';
   return (
-    <Row gap={4} style={{ backgroundColor: isDark() ? 'rgba(255,255,255,0.08)' : trust.bg, borderRadius: 20, paddingHorizontal: small ? 8 : 10, paddingVertical: small ? 2 : 3, alignSelf: 'center' }}>
+    <Row gap={4} style={{ backgroundColor: isDark() ? 'rgba(255,255,255,0.08)' : C.white, borderWidth: isDark() ? 0 : 1, borderColor: C.line, borderRadius: 20, paddingHorizontal: small ? 8 : 10, paddingVertical: small ? 2 : 3, alignSelf: 'center' }}>
       <Ionicons name={trust.id === 'diamond' ? 'diamond' : 'medal'} size={small ? 12 : 14} color={trust.color} />
       <T w="s" size={small ? 11 : 12} color={trust.color}>{trust.name}</T>
     </Row>
