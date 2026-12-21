@@ -69,7 +69,7 @@ export default function Home() {
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Card tone="blue" style={{ backgroundColor: C.homeCard }}>
           <Row gap={14}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark() ? C.chip : C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="qr-code" size={24} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>
@@ -89,7 +89,7 @@ export default function Home() {
           ['heart', 'الصدقة', state.charity?.on ? fmt(state.charity.total) : 'قرّب قسطك', '#15784A', '#E1F3E8', '/account/charity'],
         ].map(([icon, t, sub, fg, bg, to]) => (
           <Pressable key={to} onPress={() => router.push(to)} style={({ pressed }) => ({ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 4, opacity: pressed ? 0.8 : 1 })}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon} size={20} color={C.icon} />
             </View>
             <T w="s" size={13} center numberOfLines={1}>{t}</T>

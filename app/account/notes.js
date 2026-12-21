@@ -46,7 +46,7 @@ export default function Notes() {
             <Pressable key={o.id} onPress={() => router.push(`/order/${o.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 8, opacity: pressed ? 0.85 : 1 }, shadow]}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Row gap={10} style={{ flex: 1 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: open ? C.warnSoft : C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={open ? 'document-lock' : 'document-text'} size={20} color={open ? C.warn : C.ok} />
                   </View>
                   <View style={{ flex: 1 }}>

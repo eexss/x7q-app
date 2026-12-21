@@ -18,7 +18,7 @@ export function MenuItem({ icon, fg = C.blue, bg = C.blueSoft, title, sub, value
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ backgroundColor: pressed ? C.chip : C.card })}>
       <Row gap={12} style={{ paddingHorizontal: 16, paddingVertical: 15 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={icon} size={18} color={C.icon} />
         </View>
         <View style={{ flex: 1 }}>

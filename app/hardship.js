@@ -70,7 +70,7 @@ export default function Hardship() {
       <View style={{ gap: 8 }}>
         {FACTS.map(([icon, fg, bg, t, d]) => (
           <Row key={t} gap={12} style={{ backgroundColor: C.card, borderRadius: 16, padding: 12 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon} size={20} color={fg} />
             </View>
             <View style={{ flex: 1 }}>

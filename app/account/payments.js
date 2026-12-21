@@ -34,7 +34,7 @@ export default function Payments() {
 
       <Card>
         <Row gap={12}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#F1E7FD', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="repeat" size={20} color="#7A3FC2" />
           </View>
           <View style={{ flex: 1 }}>
@@ -63,7 +63,7 @@ export default function Payments() {
         return (
           <View key={m.id} style={[{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
             <Row gap={12}>
-              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name={t.icon} size={20} color={C.icon} />
               </View>
               <View style={{ flex: 1 }}>

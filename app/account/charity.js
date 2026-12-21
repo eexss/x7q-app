@@ -66,7 +66,7 @@ export default function Charity() {
           return (
             <Pressable key={x.id} onPress={() => setCharity({ cause: x.id })} style={{ backgroundColor: on ? C.fill : C.card, borderRadius: 16, padding: 12 }}>
               <Row gap={12}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: on ? 'rgba(255,255,255,0.2)' : C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={x.icon} size={20} color={on ? C.white : C.icon} />
                 </View>
                 <T w="s" color={on ? C.white : C.ink} style={{ flex: 1 }}>{x.name}</T>

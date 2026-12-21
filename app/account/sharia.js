@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Divider, Segments, Tag } from '../../src/ui';
 import { C } from '../../src/theme';
+import { useLang } from '../../src/i18n';
 
 const PRINCIPLES = [
   ['ban', 'لا فوائد', 'لا يُضاف على المبلغ أي نسبة مقابل التأجيل في خطة الـ 4 دفعات.'],
@@ -35,6 +36,7 @@ const TERMS = [
 ];
 
 export default function Sharia() {
+  useLang(); // redraw when the language or light/dark mode changes
   const { tab: initial } = useLocalSearchParams();
   const router = useRouter();
   const [tab, setTab] = useState(initial === 'terms' ? 'terms' : 'board');
@@ -59,7 +61,7 @@ export default function Sharia() {
           <Card style={{ gap: 10 }}>
             {[1, 2, 3].map((n) => (
               <Row key={n} gap={12}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="person" size={20} color={C.blue2} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -94,7 +96,7 @@ export default function Sharia() {
             <View key={t} style={{ gap: 6 }}>
               {i > 0 && <Divider />}
               <Row gap={12} style={{ alignItems: 'flex-start' }}>
-                <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={icon} size={18} color={C.ok} />
                 </View>
                 <View style={{ flex: 1 }}>

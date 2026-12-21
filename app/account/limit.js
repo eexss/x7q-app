@@ -57,7 +57,7 @@ export default function Limit() {
       <Card style={{ gap: 12 }}>
         {[...FACTORS, ['hand-left', 'المهل والتأخير', 'أكثر من مهلتين في آخر 5 مشتريات، أو قسط متأخر، يخفض الحد إلى النصف ويوقف البطاقة مؤقتًا']].map(([icon, t, d]) => (
           <Row key={t} gap={12} style={{ alignItems: 'flex-start' }}>
-            <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon} size={18} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>

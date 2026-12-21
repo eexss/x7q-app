@@ -32,7 +32,7 @@ const LIGHT = {
   okFill: '#14804F',      // filled green behind white text
   segTrack: 'rgba(11,22,51,0.07)', // pill switch: track and selected pill
   icon: '#0146E0',        // one color for icons: the logo blue
-  iconBg: '#E6EDFC',
+  iconBg: 'transparent',   // icons sit directly on their card, with no box behind them
   segPill: '#FFFFFF',
 };
 
@@ -68,7 +68,7 @@ const DARK = {
   okFill: '#1F7F55',
   segTrack: '#191F2D',
   icon: '#FF8A4C',        // one color for icons at night: a warm orange, softened for dark backgrounds
-  iconBg: 'rgba(255,138,76,0.14)',
+  iconBg: 'transparent',
   segPill: '#2C3446',
 };
 

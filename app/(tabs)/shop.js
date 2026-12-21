@@ -84,7 +84,7 @@ export default function Shop() {
         return (
           <Pressable key={g.id} onPress={() => router.push(`/group/${g.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 12, opacity: pressed ? 0.85 : 1 }, shadow]}>
             <Row gap={12}>
-              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name={p.icon} size={26} color={C.icon} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
@@ -121,7 +121,7 @@ export default function Shop() {
           return (
             <Pressable key={s.id} onPress={() => router.push(`/store/${s.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 14, opacity: pressed ? 0.85 : 1 }, shadow]}>
               <Row gap={12}>
-                <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={c.icon} size={26} color={C.icon} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>

@@ -9,9 +9,10 @@ import { fmt } from '../../src/format';
 import { storeById, catOf } from '../../src/data/stores';
 import { encodeOrderQR } from '../../src/domain/qr';
 import { round2 } from '../../src/domain/money';
-import { ROWDIR } from '../../src/i18n';
+import { ROWDIR, useLang } from '../../src/i18n';
 
 export default function Store() {
+  useLang(); // redraw when the language or light/dark mode changes
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [cart, setCart] = useState({});
@@ -44,7 +45,7 @@ export default function Store() {
       <Screen style={{ paddingBottom: 120 }}>
         <Header onBack={back} style={{ gap: 4 }}>
           <Row gap={12}>
-            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={c.icon} size={26} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>
@@ -77,7 +78,7 @@ export default function Store() {
                       <Ionicons name="add" size={20} color={C.white} />
                     </Pressable>
                     <T w="b" size={16} color={C.blue}>{q}</T>
-                    <Pressable onPress={() => add(p.id, -1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+                    <Pressable onPress={() => add(p.id, -1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.chip, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="remove" size={20} color={C.icon} />
                     </Pressable>
                   </Row>

@@ -129,8 +129,8 @@ export default function Subscribe() {
             <T w="s">يشمل الاشتراك</T>
             {CARD_PERKS.map(([icon, fg, bg, t]) => (
               <Row key={t} gap={10}>
-                <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={icon} size={16} color={fg} />
+                <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={icon} size={16} color={C.icon} />
                 </View>
                 <T>{t}</T>
               </Row>

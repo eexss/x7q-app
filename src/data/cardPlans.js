@@ -9,7 +9,7 @@ export const CARD_PLANS = [
 
 export const CARD_PERKS = [
   ['storefront', C.blue, C.blueSoft, 'قسّط في أي محل', 'ادفع بالبطاقة في أي مكان وقسّط على 4 بلا زيادة'],
-  ['logo-apple', '#111111', '#ECECEC', 'Apple Pay', 'أضفها إلى Apple Wallet وادفع بلمسة'],
+  ['logo-apple', 'ink', '#ECECEC', 'Apple Pay', 'أضفها إلى Apple Wallet وادفع بلمسة'],
   ['snow', '#0E7490', '#DDF3F8', 'تحكّم كامل', 'جمّد البطاقة أو أوقف الدفع الإلكتروني في أي وقت'],
   ['headset', '#7A3FC2', '#F1E7FD', 'دعم بأولوية', 'فريق خاص لمشتركي البطاقة'],
 ];

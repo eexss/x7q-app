@@ -95,7 +95,7 @@ export default function Orders() {
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Pressable onPress={() => router.push(`/order/${x.o.id}`)} style={{ flex: 1 }}>
                     <Row gap={10}>
-                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                         <Ionicons name="storefront" size={20} color={C.icon} />
                       </View>
                       <View style={{ flex: 1 }}>

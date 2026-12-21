@@ -133,7 +133,7 @@ export default function Offer() {
           <Card>
             {steps.map((k, i) => (
               <Row key={k} gap={10} style={{ alignItems: 'flex-start' }}>
-                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: k === 'note' ? C.warnSoft : C.blueSoft, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
                   <Ionicons name={STEP_ICON[k]} size={16} color={k === 'note' ? C.warn : C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>

@@ -128,7 +128,7 @@ export default function Account() {
             const def = m.id === state.defaultMethod;
             return (
               <Pressable key={m.id} onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.chip, padding: 12, justifyContent: 'space-between' }}>
-                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
                   <Ionicons name={t.icon} size={22} color={C.icon} />
                 </View>
                 <View>
@@ -138,7 +138,7 @@ export default function Account() {
               </Pressable>
             );
           })}
-          <Pressable onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Pressable onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <Ionicons name="add-circle" size={30} color={C.icon} />
             <T w="s" size={13} color={C.blue} center>إضافة</T>
           </Pressable>

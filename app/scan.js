@@ -7,11 +7,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { T, Button, Row } from '../src/ui';
 import { C } from '../src/theme';
 import { parseOrderQR, encodeOrderQR } from '../src/domain/qr';
+import { useLang } from '../src/i18n';
 
 // A sample cart so the purchase flow can be tried without a store page at hand.
 const DEMO = encodeOrderQR('تقنية بلس', [['سماعات لاسلكية', 650, 1], ['شاحن سريع', 120, 1]]);
 
 export default function Scan() {
+  useLang(); // redraw when the language or light/dark mode changes
   const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
   const [error, setError] = useState('');

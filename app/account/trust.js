@@ -21,7 +21,7 @@ export default function Trust() {
     <Screen>
       <Header title="سلّم الثقة" sub="كل قسط تدفعه في موعده يرفعك درجة" onBack={back}>
         <Row gap={12} style={{ marginTop: 12 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={trust.id === 'diamond' ? 'diamond' : 'medal'} size={34} color={C.icon} />
           </View>
           <View style={{ flex: 1 }}>
@@ -47,7 +47,7 @@ export default function Trust() {
           <Card key={l.id} style={i === idx ? { borderWidth: 2, borderColor: C.icon } : undefined}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Row gap={10}>
-                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center', opacity: reached ? 1 : 0.5 }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', opacity: reached ? 1 : 0.5 }}>
                   <Ionicons name={reached ? 'medal' : 'lock-closed'} size={22} color={C.icon} />
                 </View>
                 <View>

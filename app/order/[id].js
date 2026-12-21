@@ -121,7 +121,7 @@ export default function OrderDetail() {
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
               <Row gap={10}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: noteOpen ? C.blueSoft : C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={noteOpen ? 'document-lock' : 'document-text'} size={20} color={noteOpen ? C.blue : C.ok} />
                 </View>
                 <View>

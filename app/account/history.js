@@ -34,7 +34,7 @@ export default function History() {
               {k > 0 && <Divider />}
               <Row style={{ justifyContent: 'space-between', paddingVertical: 8 }}>
                 <Row gap={10}>
-                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name="arrow-up" size={18} color={C.ok} style={{ transform: [{ rotate: '45deg' }] }} />
                   </View>
                   <View>
