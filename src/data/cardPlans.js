@@ -3,8 +3,8 @@ import { C } from '../theme';
 // Card subscription plans (sample prices for the test app).
 // The fee is fixed for the card's services and never depends on how much is bought or how long it is repaid.
 export const CARD_PLANS = [
-  { id: 'monthly', name: 'شهري', price: 29, per: 'شهريًا', note: 'ألغِ متى شئت' },
-  { id: 'yearly', name: 'سنوي', price: 290, per: 'سنويًا', note: 'وفّر شهرين' },
+  { id: 'monthly', name: 'شهري', price: 10, per: 'شهريًا', note: 'ألغِ متى شئت' },
+  { id: 'yearly', name: 'سنوي', price: 100, per: 'سنويًا', note: 'وفّر شهرين' },
 ];
 
 export const CARD_PERKS = [
