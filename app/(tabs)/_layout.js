@@ -5,13 +5,13 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../../src/store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C } from '../../src/theme';
+import { C, isDark } from '../../src/theme';
 import { T } from '../../src/ui';
 import { isEn, tr } from '../../src/i18n';
 
 // Icons only: the chosen tab gets a soft pill behind its icon so you can tell where you are.
 const icon = (name) => ({ color, focused }) => (
-  <View style={{ width: 52, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? C.iconBg : 'transparent' }}>
+  <View style={{ width: 52, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
     <Ionicons name={focused ? name : `${name}-outline`} size={22} color={color} />
   </View>
 );
@@ -58,7 +58,7 @@ export default function TabsLayout() {
       safeAreaInsets={{ bottom: 0 }}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: C.icon,
+        tabBarActiveTintColor: isDark() ? C.fill : C.icon, // at night: the same blue as the scan button
         tabBarInactiveTintColor: C.mut,
         tabBarShowLabel: false,
         tabBarStyle: {
