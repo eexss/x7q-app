@@ -7,7 +7,7 @@ const LIGHT = {
   blueDeep: '#0146E0',    // the logo's exact blue
   blueSoft: '#E0F2FD',
   onBlue: '#EEF6FF',      // secondary text on blue
-  ground: '#E3DFD3',      // the logo's beige background (unchanged)
+  ground: '#F5F4F0',      // near-white, a touch darker than white with a faint warm tint
   card: '#FFFFFF',
   chip: '#F2F0EA',        // neutral fill for unselected options
   ink: '#0B1633',
@@ -23,7 +23,7 @@ const LIGHT = {
   beige: '#E3DFD3',
   tabBar: '#FFFFFF',
   shadow: '#3B3320',
-  homeCard: 'rgba(255,255,255,0.6)', // top summary cards: translucent white over the beige
+  homeCard: '#FFFFFF',    // top summary cards: plain white on the off-white background
   heroBox: 'rgba(11,22,51,0.05)',      // small panels inside those cards
   onHero: '#0B1633',      // text on those cards
   onHero2: '#45617F',
