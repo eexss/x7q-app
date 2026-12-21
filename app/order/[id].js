@@ -11,6 +11,7 @@ import { PLANS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
 import { confirmWithDevice } from '../../src/auth';
 import { orderTag } from '../../src/components/OrderCard';
+import { MiniRing } from '../../src/components/Charts';
 
 // Colour per installment state: green paid, amber due today, red late, blue upcoming.
 const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
@@ -57,9 +58,12 @@ export default function OrderDetail() {
           {isDone(order) ? <Tag text="مكتمل" tone="white" /> : orderTag(order, today)}
         </Row>
         <T size={13} color={C.onBlue}>طلب {order.id} · {stampAr(order.created)}</T>
-        <Row style={{ justifyContent: 'space-between', marginTop: 12 }}>
-          <T color={C.onBlue}>المتبقي</T>
-          <T w="b" size={30} color={C.white}>{fmt(left)}</T>
+        <Row style={{ justifyContent: 'space-between', marginTop: 12, alignItems: 'center' }}>
+          <View>
+            <T color={C.onBlue}>المتبقي</T>
+            <T w="b" size={30} color={C.white}>{fmt(left)}</T>
+          </View>
+          <MiniRing value={paid} max={order.grand} label="مدفوع" />
         </Row>
         <Meter value={paid} max={order.grand} color={C.white} track="rgba(255,255,255,0.25)" />
         <Row style={{ justifyContent: 'space-between' }}>

@@ -6,10 +6,13 @@ import { C } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
 import { round2 } from '../../src/domain/money';
+import { MiniBars } from '../../src/components/Charts';
+import { paidByMonth } from '../../src/domain/features';
 
 export default function History() {
   const router = useRouter();
   const { state } = useStore();
+  const byMonth = paidByMonth(state.orders);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
   const rows = state.orders
     .flatMap((o) => o.installments.map((inst, i) => ({ ...inst, i, merchant: o.merchant, n: o.installments.length })).filter((x) => x.paid))
@@ -21,6 +24,7 @@ export default function History() {
       <Header title="سجل المدفوعات" onBack={back}>
         <T color={C.onBlue} style={{ marginTop: 8 }}>إجمالي ما دفعته</T>
         <T w="b" size={32} color={C.white}>{fmt(total)}</T>
+        {byMonth.length > 1 && <View style={{ marginTop: 8 }}><MiniBars items={byMonth} highlight="last" title="ما دفعته كل شهر" /></View>}
       </Header>
       {rows.length === 0 ? (
         <Card style={{ alignItems: 'center', paddingVertical: 28 }}>

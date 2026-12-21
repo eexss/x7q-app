@@ -10,6 +10,7 @@ import { outstanding } from '../../src/domain/orders';
 import { LIMITS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
 import RiskBanner from '../../src/components/RiskBanner';
+import { MiniRing } from '../../src/components/Charts';
 
 const FACTORS = [
   ['document-text', 'سجلك الائتماني', 'من الشركة السعودية للمعلومات الائتمانية (سمة)'],
@@ -43,7 +44,13 @@ export default function Limit() {
               <T w="s" size={16}>{t}</T>
               <T size={13} color={C.mut}>{sub}</T>
             </View>
-            <T w="b" size={18} color={C.ok}>{fmt(Math.max(0, round2(max - used)))}</T>
+            <Row gap={12}>
+              <View style={{ alignItems: 'flex-end' }}>
+                <T size={11} color={C.mut}>المتاح</T>
+                <T w="b" size={18} color={C.ok}>{fmt(Math.max(0, round2(max - used)))}</T>
+              </View>
+              <MiniRing value={used} max={max} size={48} label="مستخدم" />
+            </Row>
           </Row>
           <Meter value={max - used} max={max} color={C.ok} track={C.okSoft} />
           <Row style={{ justifyContent: 'space-between' }}>

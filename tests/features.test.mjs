@@ -115,3 +115,14 @@ test('payment summary: paid vs remaining, next months, and each purchase', async
   assert.deepEqual(s.orders.map((o) => [o.merchant, o.paid, o.total]), [['A', 200, 400], ['B', 200, 800]]);
   assert.deepEqual(paymentSummary([], '2026-02-15'), { paid: 0, remaining: 0, total: 0, ratio: 0, months: [], orders: [] });
 });
+
+test('paid by month: what was paid in each of the last months, oldest first', async () => {
+  const { createOrder, payNext } = await import('../src/domain/orders.js');
+  const { paidByMonth } = await import('../src/domain/features.js');
+  let a = createOrder({ merchant: 'A', items: [], total: 400, planId: 'p4', now: '2026-01-10' }); // 100 paid on 2026-01-10
+  a = payNext(a, '2026-02-10');
+  a = payNext(a, '2026-02-25');
+  const b = createOrder({ merchant: 'B', items: [], total: 800, planId: 'p4', now: '2026-03-05' }); // 200 paid on 2026-03-05
+  assert.deepEqual(paidByMonth([a, b]).map((m) => [m.key, m.amount]), [['2026-01', 100], ['2026-02', 200], ['2026-03', 200]]);
+  assert.deepEqual(paidByMonth([]), []);
+});

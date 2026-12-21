@@ -103,3 +103,48 @@ export function PurchaseBars({ orders }) {
     </View>
   );
 }
+
+// Compact ring for inside a card: a share of a whole, with the percentage in the middle.
+export function MiniRing({ value, max, size = 54, color, track, label }) {
+  const p = useGrow(700, `${value}/${max}`);
+  const stroke = 6;
+  const r = (size - stroke) / 2;
+  const len = 2 * Math.PI * r;
+  const share = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  return (
+    <View style={{ alignItems: 'center', gap: 2 }}>
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={track || C.chip} strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={color || C.fill} strokeWidth={stroke} fill="none"
+            strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - share * p)} strokeLinecap="round" />
+        </Svg>
+        <T w="s" size={size >= 54 ? 13 : 11} center>{Math.round(share * p * 100)}%</T>
+      </View>
+      {!!label && <T size={10} color={C.mut} center>{label}</T>}
+    </View>
+  );
+}
+
+// Compact bar strip: one thin bar per period, the latest or chosen one stands out, short labels under it.
+export function MiniBars({ items, height = 40, highlight = 'max', color, title }) {
+  const p = useGrow(600, items.map((m) => m.key + m.amount).join());
+  const max = Math.max(...items.map((m) => m.amount), 1);
+  const hi = highlight === 'last' ? items.length - 1 : items.findIndex((m) => m.amount === max);
+  if (!items.length) return null;
+  return (
+    <View style={{ gap: 4 }}>
+      {!!title && <T size={11} color={C.mut}>{title}</T>}
+      <View style={{ flexDirection: ROWDIR(), alignItems: 'flex-end', gap: 6, height }}>
+        {items.map((m, k) => (
+          <View key={m.key} style={{ flex: 1, height: Math.max(4, (m.amount / max) * height * p), borderRadius: 4, backgroundColor: k === hi ? (color || C.fill) : C.blueSoft }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: ROWDIR(), gap: 6 }}>
+        {items.map((m, k) => (
+          <T key={m.key} size={9} color={k === hi ? C.ink : C.mut} center style={{ flex: 1 }} numberOfLines={1}>{dateAr(m.key + '-01').split(' ')[1]}</T>
+        ))}
+      </View>
+    </View>
+  );
+}

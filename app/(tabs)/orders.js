@@ -11,6 +11,8 @@ import { parseYmd } from '../../src/domain/dates';
 import { round2 } from '../../src/domain/money';
 import { confirmWithDevice } from '../../src/auth';
 import OrderCard from '../../src/components/OrderCard';
+import { MiniRing, MiniBars } from '../../src/components/Charts';
+import { paymentSummary } from '../../src/domain/features';
 
 const ORDINAL = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة'];
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
@@ -18,6 +20,7 @@ const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
 export default function Orders() {
   const router = useRouter();
   const { state, today, pay } = useStore();
+  const summary = paymentSummary(state.orders, today);
   const [view, setView] = useState('payments');
   const [tab, setTab] = useState('active');
   const [paidMsg, setPaidMsg] = useState('');
@@ -66,6 +69,12 @@ export default function Orders() {
               {dueNowTotal > 0 && <Button title="ادفع" onPress={payDue} style={{ minWidth: 110 }} />}
             </Row>
             <T size={14} color={C.mut}>كل الدفعات المتبقية: {fmt(allLeft)}</T>
+            {summary.total > 0 && (
+              <Row gap={16} style={{ marginTop: 6, alignItems: 'flex-end' }}>
+                <MiniRing value={summary.paid} max={summary.total} label="مدفوع" />
+                <View style={{ flex: 1 }}><MiniBars items={summary.months} title="الأشهر القادمة" /></View>
+              </Row>
+            )}
             {state.autopay && (
               <Row gap={6}><Ionicons name="repeat" size={15} color="#7A3FC2" /><T size={13} color="#7A3FC2">الدفع التلقائي مفعّل</T></Row>
             )}

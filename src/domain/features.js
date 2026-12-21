@@ -100,3 +100,14 @@ export function paymentSummary(orders, todayYmd) {
   const months = Object.keys(byMonth).sort().slice(0, 6).map((key) => ({ key, amount: byMonth[key] / 100 }));
   return { paid: paid / 100, remaining: remaining / 100, total: total / 100, ratio: total ? Math.round((paid / total) * 1000) / 1000 : 0, months, orders: list };
 }
+
+// What was paid in each month (by the day it was paid), for the last six months that had payments.
+export function paidByMonth(orders) {
+  const by = {};
+  for (const o of orders) for (const i of o.installments) {
+    if (!i.paid || !i.paidAt) continue;
+    const key = i.paidAt.slice(0, 7);
+    by[key] = (by[key] || 0) + Math.round(i.amount * 100);
+  }
+  return Object.keys(by).sort().slice(-6).map((key) => ({ key, amount: by[key] / 100 }));
+}
