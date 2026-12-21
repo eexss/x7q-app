@@ -45,7 +45,7 @@ const DARK = {
   beige: '#E3DFD3',
   tabBar: '#1E2536',
   shadow: '#000000',
-  homeCard: '#123A5E',    // deep blue that stands apart from the dark ground
+  homeCard: '#1A2030',    // same as cards, like "nothing due today"
 };
 
 export const C = { ...LIGHT };

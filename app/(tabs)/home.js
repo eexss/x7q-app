@@ -2,7 +2,7 @@ import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
-import { C } from '../../src/theme';
+import { C, isDark } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
 import { outstanding, instStatus, isDone } from '../../src/domain/orders';
@@ -69,7 +69,7 @@ export default function Home() {
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Card tone="blue" style={{ backgroundColor: C.homeCard }}>
           <Row gap={14}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark() ? C.chip : C.card, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="qr-code" size={24} color={C.blue} />
             </View>
             <View style={{ flex: 1 }}>
