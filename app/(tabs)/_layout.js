@@ -7,9 +7,14 @@ import { useStore } from '../../src/store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../../src/theme';
 import { T } from '../../src/ui';
-import { isEn } from '../../src/i18n';
+import { isEn, tr } from '../../src/i18n';
 
-const icon = (name) => ({ color, focused }) => <Ionicons name={focused ? name : `${name}-outline`} size={24} color={color} />;
+// Icons only: the chosen tab gets a soft pill behind its icon so you can tell where you are.
+const icon = (name) => ({ color, focused }) => (
+  <View style={{ width: 52, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? C.iconBg : 'transparent' }}>
+    <Ionicons name={focused ? name : `${name}-outline`} size={22} color={color} />
+  </View>
+);
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -27,23 +32,24 @@ export default function TabsLayout() {
 
   // Arabic reads right to left, so the order flips with the language: Home always sits first.
   const tabs = [
-    <Tabs.Screen key="home" name="home" options={{ title: 'الرئيسية', tabBarIcon: icon('home') }} />,
-    <Tabs.Screen key="shop" name="shop" options={{ title: 'تسوّق', tabBarIcon: icon('storefront') }} />,
+    <Tabs.Screen key="home" name="home" options={{ title: 'الرئيسية', tabBarAccessibilityLabel: tr('الرئيسية'), tabBarIcon: icon('home') }} />,
+    <Tabs.Screen key="shop" name="shop" options={{ title: 'تسوّق', tabBarAccessibilityLabel: tr('تسوّق'), tabBarIcon: icon('storefront') }} />,
     <Tabs.Screen
       key="scanbtn"
       name="scanbtn"
       options={{
         title: 'امسح',
+        tabBarAccessibilityLabel: tr('امسح'),
         tabBarIcon: () => (
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center', marginTop: -22, borderWidth: 4, borderColor: C.tabBar }}>
-            <Ionicons name="qr-code" size={22} color={C.white} />
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center', marginTop: -18, borderWidth: 4, borderColor: C.tabBar }}>
+            <Ionicons name="qr-code" size={20} color={C.white} />
           </View>
         ),
       }}
       listeners={{ tabPress: (e) => { e.preventDefault(); router.push('/scan'); } }}
     />,
-    <Tabs.Screen key="orders" name="orders" options={{ title: 'أقساطي', tabBarIcon: icon('calendar') }} />,
-    <Tabs.Screen key="account" name="account" options={{ title: 'حسابي', tabBarIcon: icon('person-circle') }} />,
+    <Tabs.Screen key="orders" name="orders" options={{ title: 'أقساطي', tabBarAccessibilityLabel: tr('أقساطي'), tabBarIcon: icon('calendar') }} />,
+    <Tabs.Screen key="account" name="account" options={{ title: 'حسابي', tabBarAccessibilityLabel: tr('حسابي'), tabBarIcon: icon('person-circle') }} />,
   ];
 
   // A floating bar with rounded ends, lifted off the bottom edge.
@@ -52,15 +58,15 @@ export default function TabsLayout() {
       safeAreaInsets={{ bottom: 0 }}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: C.blue,
+        tabBarActiveTintColor: C.icon,
         tabBarInactiveTintColor: C.mut,
-        tabBarLabel: ({ color, children }) => <T w="m" size={11} color={color} center>{children}</T>,
+        tabBarShowLabel: false,
         tabBarStyle: {
-          position: 'absolute', left: 18, right: 18, bottom: Math.max(insets.bottom, 12) + 4,
-          height: 68, paddingTop: 8, paddingBottom: 8, borderRadius: 34, borderTopWidth: 0, backgroundColor: C.tabBar,
+          position: 'absolute', left: 44, right: 44, bottom: Math.max(insets.bottom, 12) + 4,
+          height: 58, paddingTop: 0, paddingBottom: 0, borderRadius: 29, borderTopWidth: 0, backgroundColor: C.tabBar,
           shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
         },
-        tabBarItemStyle: { borderRadius: 30 },
+        tabBarItemStyle: { borderRadius: 30, justifyContent: 'center', height: 58 },
         sceneStyle: { backgroundColor: C.ground },
       }}
     >

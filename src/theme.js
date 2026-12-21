@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 // Colors live in one object that switches in place between light and dark,
 // so every screen picks up the new palette on its next render.
 const LIGHT = {
@@ -29,6 +30,10 @@ const LIGHT = {
   heroTrack: 'rgba(11,22,51,0.10)',
   fill: '#0098EF',        // filled buttons and selected options
   okFill: '#14804F',      // filled green behind white text
+  segTrack: 'rgba(11,22,51,0.07)', // pill switch: track and selected pill
+  icon: '#0146E0',        // one color for icons: the logo blue
+  iconBg: '#E6EDFC',
+  segPill: '#FFFFFF',
 };
 
 // Dark mode, following common dark-mode practice: a very dark tone (not pure black) at the bottom,
@@ -61,6 +66,10 @@ const DARK = {
   heroBox: 'rgba(255,255,255,0.07)',
   heroTrack: 'rgba(255,255,255,0.18)',
   okFill: '#1F7F55',
+  segTrack: '#191F2D',
+  icon: '#FF8A4C',        // one color for icons at night: a warm orange, softened for dark backgrounds
+  iconBg: 'rgba(255,138,76,0.14)',
+  segPill: '#2C3446',
 };
 
 export const C = { ...LIGHT };
@@ -77,12 +86,12 @@ export function applyTheme(m) {
   shadow.elevation = next === 'dark' ? 0 : 2;
 }
 
-export const F = {
-  r: 'IBMPlexSansArabic_400Regular',
-  m: 'IBMPlexSansArabic_500Medium',
-  s: 'IBMPlexSansArabic_600SemiBold',
-  b: 'IBMPlexSansArabic_700Bold',
-};
+// Type: the phone's own system font. On iPhone that is Apple's SF Arabic and SF Pro, already on the device
+// (Apple's license allows using it as the system font, not bundling it). The web preview asks for the same font.
+const SYSTEM = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "SF Arabic", "SF Pro Text", system-ui, "Segoe UI", Tahoma, sans-serif' : undefined;
+export const F = { r: SYSTEM, m: SYSTEM, s: SYSTEM, b: SYSTEM };
+// Lighter weights than before: semibold reads as medium, bold as semibold.
+export const W = { r: '400', m: '500', s: '500', b: '600' };
 
 export const R = { card: 22, btn: 16 };
 

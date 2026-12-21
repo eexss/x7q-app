@@ -84,3 +84,34 @@ test('trust bonus counts toward the level, and diamond gets the platinum card fr
   assert.equal(cardPrice({ price: 10 }, { id: 'diamond' }), 0);
   assert.equal(cardPrice({ price: 10 }, { id: 'gold' }), 10);
 });
+
+test('installments moved by a grace request do not count as on time on the trust ladder', async () => {
+  const { createOrder, applyHardship, payNext } = await import('../src/domain/orders.js');
+  const { trustLevel } = await import('../src/domain/features.js');
+  let o = createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-01-10' });
+  o = applyHardship(o, '2026-01-20', 'x');
+  assert.ok(o.installments.slice(1).every((i) => i.graced), 'unpaid installments are marked');
+  assert.ok(!o.installments[0].graced, 'the paid first installment is not marked');
+  o = payNext(o, '2026-02-15'); // after the original date, before the new one
+  assert.equal(trustLevel([o]).onTime, 0);
+  let p = createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-01-10' });
+  p = payNext(p, '2026-02-05');
+  assert.equal(trustLevel([p]).onTime, 1);
+});
+
+test('payment summary: paid vs remaining, next months, and each purchase', async () => {
+  const { createOrder, payNext } = await import('../src/domain/orders.js');
+  const { paymentSummary } = await import('../src/domain/features.js');
+  let a = createOrder({ merchant: 'A', items: [], total: 400, planId: 'p4', now: '2026-01-10' }); // 100 x 4, first paid
+  a = payNext(a, '2026-02-10');
+  const b = createOrder({ merchant: 'B', items: [], total: 800, planId: 'p4', now: '2026-01-20' }); // 200 x 4
+  const s = paymentSummary([a, b], '2026-02-15');
+  assert.equal(s.paid, 400);        // 100 + 100 + 200
+  assert.equal(s.remaining, 800);   // 200 + 600
+  assert.equal(s.total, 1200);
+  assert.equal(s.ratio, 0.333);
+  assert.deepEqual(s.months.map((m) => [m.key, m.amount]), [['2026-02', 200], ['2026-03', 300], ['2026-04', 300]]);
+  assert.equal(s.months.length, 3);
+  assert.deepEqual(s.orders.map((o) => [o.merchant, o.paid, o.total]), [['A', 200, 400], ['B', 200, 800]]);
+  assert.deepEqual(paymentSummary([], '2026-02-15'), { paid: 0, remaining: 0, total: 0, ratio: 0, months: [], orders: [] });
+});

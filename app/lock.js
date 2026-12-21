@@ -24,7 +24,7 @@ export default function Lock() {
     <Screen scroll={false} style={{ justifyContent: 'center', gap: 22 }}>
       <Logo size={60} />
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Ionicons name="lock-closed" size={30} color={C.blue} />
+        <Ionicons name="lock-closed" size={30} color={C.icon} />
         <T w="s" size={20} color={C.ink} center>أهلًا {state.user?.name || ''}</T>
         <T color={C.mut} center>استخدم قفل جوالك لفتح التطبيق</T>
       </View>

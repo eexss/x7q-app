@@ -124,7 +124,7 @@ export default function Offer() {
           <AffordBox a={afford} onIncome={() => router.push('/account/profile')} />
           {!!payDay && (
             <Row gap={8} style={{ backgroundColor: C.blueSoft, borderRadius: 14, padding: 12 }}>
-              <Ionicons name="calendar" size={18} color={C.blue} />
+              <Ionicons name="calendar" size={18} color={C.icon} />
               <T size={14} color={C.blue} style={{ flex: 1 }}>أقساطك الشهرية يوم {payDay} — يوم راتبك</T>
             </Row>
           )}
@@ -158,7 +158,7 @@ export default function Offer() {
 
           <Pressable onPress={() => setAgree(!agree)} hitSlop={8}>
             <Row gap={10} style={{ alignItems: 'flex-start' }}>
-              <Ionicons name={agree ? 'checkbox' : 'square-outline'} size={26} color={C.blue} />
+              <Ionicons name={agree ? 'checkbox' : 'square-outline'} size={26} color={C.icon} />
               <T style={{ flex: 1 }}>قرأت خطوات العقد وأوافق عليها، وأوافق على توقيع سند لأمر بمبلغ {fmt(owed)}</T>
             </Row>
           </Pressable>
@@ -221,9 +221,9 @@ function AffordBox({ a, onIncome }) {
     return (
       <Pressable onPress={onIncome}>
         <Row gap={8} style={{ backgroundColor: C.blueSoft, borderRadius: 14, padding: 12 }}>
-          <Ionicons name="information-circle" size={20} color={C.blue} />
+          <Ionicons name="information-circle" size={20} color={C.icon} />
           <T size={14} color={C.blue} style={{ flex: 1 }}>أضف دخلك الشهري لنحميك من أقساط فوق طاقتك</T>
-          <Ionicons name={CHEV()} size={18} color={C.blue} />
+          <Ionicons name={CHEV()} size={18} color={C.icon} />
         </Row>
       </Pressable>
     );

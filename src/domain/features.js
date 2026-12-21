@@ -50,7 +50,7 @@ export const LEVEL_PERKS = {
 // `bonus` adds on-time payments (used by the test tools).
 export function trustLevel(orders, bonus = 0) {
   const extra = Number.isFinite(bonus) ? bonus : 0;
-  const onTime = extra + orders.reduce((n, o) => n + o.installments.filter((i, k) => k > 0 && i.paid && i.paidAt <= i.due).length, 0);
+  const onTime = extra + orders.reduce((n, o) => n + o.installments.filter((i, k) => k > 0 && i.paid && !i.graced && i.paidAt <= i.due).length, 0);
   let level = LEVELS[0];
   for (const l of LEVELS) if (onTime >= l.min) level = l;
   const next = LEVELS[LEVELS.indexOf(level) + 1] || null;
@@ -76,4 +76,27 @@ export function jamiyaSchedule({ amount, members, start }) {
 // --- Group buying ---------------------------------------------------------------
 export function groupPrice(price, off) {
   return fromH(Math.round(toH(price) * (1 - off / 100)));
+}
+
+// Numbers for the account charts: what was paid against what is left, the coming months' totals
+// (unpaid installments grouped by due month, up to six months), and each unfinished purchase's progress.
+export function paymentSummary(orders, todayYmd) {
+  const H = (x) => Math.round(x * 100);
+  let paid = 0, remaining = 0;
+  const byMonth = {};
+  const list = [];
+  for (const o of orders) {
+    let op = 0, ot = 0;
+    for (const i of o.installments) {
+      ot += H(i.amount);
+      if (i.paid) { op += H(i.amount); continue; }
+      const key = i.due.slice(0, 7);
+      byMonth[key] = (byMonth[key] || 0) + H(i.amount);
+    }
+    paid += op; remaining += ot - op;
+    if (op < ot) list.push({ id: o.id, merchant: o.merchant, paid: op / 100, total: ot / 100 });
+  }
+  const total = paid + remaining;
+  const months = Object.keys(byMonth).sort().slice(0, 6).map((key) => ({ key, amount: byMonth[key] / 100 }));
+  return { paid: paid / 100, remaining: remaining / 100, total: total / 100, ratio: total ? Math.round((paid / total) * 1000) / 1000 : 0, months, orders: list };
 }

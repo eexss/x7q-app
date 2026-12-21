@@ -45,7 +45,7 @@ export default function Store() {
         <Header onBack={back} style={{ gap: 4 }}>
           <Row gap={12}>
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={c.icon} size={26} color={soft(c.fg)} />
+              <Ionicons name={c.icon} size={26} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="b" size={24} color={C.white}>{store.name}</T>
@@ -59,8 +59,8 @@ export default function Store() {
             const q = cart[p.id] || 0;
             return (
               <View key={p.id} style={[{ width: '47.5%', backgroundColor: C.card, borderRadius: 18, padding: 12, gap: 6 }, shadow]}>
-                <View style={{ height: 96, borderRadius: 14, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={p.icon} size={40} color={soft(c.fg)} />
+                <View style={{ height: 96, borderRadius: 14, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={p.icon} size={40} color={C.icon} />
                 </View>
                 <T w="s" size={15} numberOfLines={1}>{p.name}</T>
                 <T w="b" size={16}>{fmt(p.price)}</T>
@@ -78,7 +78,7 @@ export default function Store() {
                     </Pressable>
                     <T w="b" size={16} color={C.blue}>{q}</T>
                     <Pressable onPress={() => add(p.id, -1)} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
-                      <Ionicons name="remove" size={20} color={C.blue} />
+                      <Ionicons name="remove" size={20} color={C.icon} />
                     </Pressable>
                   </Row>
                 )}

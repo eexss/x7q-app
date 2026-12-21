@@ -63,8 +63,8 @@ export default function Payments() {
         return (
           <View key={m.id} style={[{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10 }, shadow]}>
             <Row gap={12}>
-              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: tint(t.bg, t.fg), alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={t.icon} size={20} color={soft(t.fg)} />
+              <View style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={t.icon} size={20} color={C.icon} />
               </View>
               <View style={{ flex: 1 }}>
                 <T w="s">{t.name}</T>
@@ -99,8 +99,8 @@ export default function Payments() {
           <T w="s">اختر نوع طريقة الدفع</T>
           <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
             {Object.entries(TYPES).map(([k, t]) => (
-              <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: tint(t.bg, t.fg), borderRadius: 14, padding: 12 }}>
-                <Row gap={8}><Ionicons name={t.icon} size={18} color={soft(t.fg)} /><T w="s" color={soft(t.fg)}>{t.name}</T></Row>
+              <Pressable key={k} onPress={() => add(k)} style={{ flexBasis: '48%', flexGrow: 1, backgroundColor: C.iconBg, borderRadius: 14, padding: 12 }}>
+                <Row gap={8}><Ionicons name={t.icon} size={18} color={C.icon} /><T w="s" color={C.icon}>{t.name}</T></Row>
               </Pressable>
             ))}
           </View>

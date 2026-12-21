@@ -6,6 +6,8 @@ import Svg, { Circle } from 'react-native-svg';
 import { Screen, Header, T, Row, Card, Button, Logo, Segments } from '../../src/ui';
 import { MenuGroup, MenuItem } from '../../src/components/Menu';
 import { RankBadge, NextRank } from '../../src/components/Rank';
+import { PaidRing, MonthBars, PurchaseBars } from '../../src/components/Charts';
+import { paymentSummary } from '../../src/domain/features';
 import { C, shadow, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
@@ -38,6 +40,7 @@ function completion(u, methods) {
 export default function Account() {
   const router = useRouter();
   const { state, today, limits, risk, trust, advance, reset, lock, setAutopay, setNotify, setLanguage, setTheme, addTrustBonus } = useStore();
+  const summary = paymentSummary(state.orders, today);
   const [confirmOut, setConfirmOut] = useState(false);
   const u = state.user;
   const available = round2(Math.max(0, limits.short - outstanding(state.orders, 'short')) + Math.max(0, limits.long - outstanding(state.orders, 'long')));
@@ -77,6 +80,25 @@ export default function Account() {
         <NextRank trust={trust} onPress={() => router.push('/account/trust')} />
       </Card>
 
+      {summary.total > 0 && (
+        <>
+          <T w="b" size={18}>ملخص أقساطك</T>
+          <Card><PaidRing summary={summary} /></Card>
+          {summary.months.length > 0 && (
+            <Card>
+              <T w="s">الأشهر القادمة</T>
+              <MonthBars months={summary.months} />
+            </Card>
+          )}
+          {summary.orders.length > 0 && (
+            <Card>
+              <T w="s">تقدّم مشترياتك</T>
+              <PurchaseBars orders={summary.orders.slice(0, 4)} />
+            </Card>
+          )}
+        </>
+      )}
+
       {pct < 100 && (
         <Pressable onPress={() => router.push('/account/profile')} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 16, opacity: pressed ? 0.9 : 1 }, shadow]}>
           <Row gap={14}>
@@ -107,7 +129,7 @@ export default function Account() {
             return (
               <Pressable key={m.id} onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.chip, padding: 12, justifyContent: 'space-between' }}>
                 <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
-                  <Ionicons name={t.icon} size={22} color={soft(t.fg)} />
+                  <Ionicons name={t.icon} size={22} color={C.icon} />
                 </View>
                 <View>
                   {def && state.autopay && <T size={12} color={C.mut}>تلقائية</T>}
@@ -117,7 +139,7 @@ export default function Account() {
             );
           })}
           <Pressable onPress={() => router.push('/account/payments')} style={{ width: 132, height: 118, borderRadius: 16, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Ionicons name="add-circle" size={30} color={C.blue} />
+            <Ionicons name="add-circle" size={30} color={C.icon} />
             <T w="s" size={13} color={C.blue} center>إضافة</T>
           </Pressable>
         </ScrollView>
@@ -131,7 +153,7 @@ export default function Account() {
       </MenuGroup>
 
       <MenuGroup title="مزايا Pay leeway">
-        <MenuItem icon="medal" fg={trust.color} bg={trust.bg} title="سلّم الثقة" sub={trust.next ? `باقي ${trust.toNext} قسط في موعده لـ${trust.next.name}` : 'أعلى مستوى'} value={trust.name} valueColor={trust.color} onPress={() => router.push('/account/trust')} />
+        <MenuItem icon="medal" fg={trust.color} bg={trust.bg} title="سلّم الثقة" sub={trust.next ? `باقي ${trust.toNext} قسط في موعده لـ${trust.next.name}` : 'أعلى مستوى'} value={trust.name} valueColor={C.icon} onPress={() => router.push('/account/trust')} />
         <MenuItem icon="calendar" title="قسطك يوم راتبك" sub={state.user?.payDay ? `أقساطك يوم ${state.user.payDay} من كل شهر` : 'اجعل أقساطك في يوم نزول راتبك'} onPress={() => router.push('/account/payday')} />
         <MenuItem icon="people" fg="#7A3FC2" bg="#F1E7FD" title="الجمعية الرقمية" sub={(state.jamiyas || []).length ? `${state.jamiyas.length} جمعية` : 'ادّخر مع أهلك وأصدقائك بلا فوائد'} onPress={() => router.push('/jamiya')} />
         <MenuItem icon="heart" fg="#15784A" bg="#E1F3E8" title="صدقة مع كل قسط" sub={state.charity?.on ? `مفعّلة · تصدّقت بـ ${fmt(state.charity.total)}` : 'قرّب قسطك ويذهب الفرق صدقة'} onPress={() => router.push('/account/charity')} last />
@@ -148,12 +170,12 @@ export default function Account() {
       <MenuGroup title="اللغة والمظهر">
         <View style={{ padding: 16, gap: 14 }}>
           <Row gap={10}>
-            <Ionicons name="language" size={20} color={C.blue} />
+            <Ionicons name="language" size={20} color={C.icon} />
             <T w="s" style={{ flex: 1 }}>اللغة</T>
           </Row>
           <Segments options={[['ar', 'العربية'], ['en', 'English']]} value={state.lang || 'ar'} onChange={setLanguage} />
           <Row gap={10}>
-            <Ionicons name="moon" size={20} color={C.blue} />
+            <Ionicons name="moon" size={20} color={C.icon} />
             <T w="s" style={{ flex: 1 }}>المظهر</T>
           </Row>
           <Segments options={[['light', 'فاتح'], ['dark', 'داكن'], ['system', 'تلقائي']]} value={state.theme || 'system'} onChange={setTheme} />
@@ -171,7 +193,7 @@ export default function Account() {
 
       <Card style={{ backgroundColor: C.blueSoft, shadowOpacity: 0 }}>
         <Row gap={8}>
-          <Ionicons name="flask" size={18} color={C.blue} />
+          <Ionicons name="flask" size={18} color={C.icon} />
           <T w="s" color={C.blue}>أدوات التجربة</T>
         </Row>
         <T size={13} color={C.mut}>تاريخ التطبيق الآن: {dateAr(today)}{state.offsetDays ? ` (محاكاة +${state.offsetDays} يومًا)` : ''}</T>

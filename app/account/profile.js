@@ -31,7 +31,7 @@ export default function Profile() {
 
         <Card style={{ backgroundColor: C.blueSoft, shadowOpacity: 0 }}>
           <Row gap={10}>
-            <Ionicons name="finger-print" size={22} color={C.blue} />
+            <Ionicons name="finger-print" size={22} color={C.icon} />
             <View style={{ flex: 1 }}>
               <T w="s" color={C.blue}>رقم الهوية: •••••• {(u.nationalId || '').slice(-4)}</T>
               <T size={13} color={C.mut}>مأخوذ من نفاذ ولا يمكن تعديله</T>

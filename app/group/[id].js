@@ -36,8 +36,8 @@ export default function Group() {
       <Header title="شراء جماعي" sub={`كلما اكتمل العدد، حصل الجميع على خصم ${deal.off}%`} onBack={back} />
 
       <Card style={{ gap: 10 }}>
-        <View style={{ height: 140, borderRadius: 14, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={p.icon} size={60} color={soft(c.fg)} />
+        <View style={{ height: 140, borderRadius: 14, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={p.icon} size={60} color={C.icon} />
           <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: C.fill, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 }}>
             <T w="b" size={13} color={C.white}>خصم {deal.off}% للمجموعة</T>
           </View>

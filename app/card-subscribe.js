@@ -260,7 +260,7 @@ function Line({ k, v }) {
 function Check({ on, onPress, text, link }) {
   return (
     <Row gap={10} style={{ alignItems: 'flex-start' }}>
-      <Pressable onPress={onPress} hitSlop={8}><Ionicons name={on ? 'checkbox' : 'square-outline'} size={26} color={C.blue} /></Pressable>
+      <Pressable onPress={onPress} hitSlop={8}><Ionicons name={on ? 'checkbox' : 'square-outline'} size={26} color={C.icon} /></Pressable>
       <T style={{ flex: 1 }} onPress={onPress}>{text}{link ? ' ' : ''}{link && <T color={C.blue} w="s" onPress={link}>(عرض الشروط)</T>}</T>
     </Row>
   );

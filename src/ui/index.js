@@ -3,7 +3,7 @@ import { Text, View, Pressable, ScrollView, ActivityIndicator } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { C, F, R, shadow, isDark } from '../theme';
+import { C, F, W, R, shadow, isDark } from '../theme';
 import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV } from '../i18n';
 
 // Inside a top summary card, white text and on-blue text take that card's own colors,
@@ -18,7 +18,7 @@ export function T({ w = 'r', size = 16, color, center, style, children, ...rest 
   return (
     <Text
       {...rest}
-      style={[{ fontFamily: F[w], fontSize: size, color: color || C.ink, textAlign: center ? 'center' : TALIGN(), writingDirection: WDIR(), lineHeight: Math.round(size * 1.6) }, style]}
+      style={[{ fontFamily: F[w], fontWeight: w === 'b' && size >= 24 ? '700' : W[w], fontSize: size, color: color || C.ink, textAlign: center ? 'center' : TALIGN(), writingDirection: WDIR(), lineHeight: Math.round(size * 1.6) }, style]}
     >
       {trChildren(children)}
     </Text>
@@ -110,15 +110,20 @@ export function Choice({ on, onPress, disabled, children, style }) {
   );
 }
 
-// Two or three options side by side, like a segmented control.
+// Options side by side, as one pill switch: a soft track, a raised pill behind the choice,
+// the chosen word in blue. Colors follow light and dark mode.
 export function Segments({ options, value, onChange }) {
   return (
-    <Row gap={6} style={{ backgroundColor: C.card, borderRadius: 16, padding: 5 }}>
-      {options.map(([k, label]) => (
-        <Pressable key={k} onPress={() => onChange(k)} style={{ flex: 1, minHeight: 44, borderRadius: 12, justifyContent: 'center', backgroundColor: value === k ? C.fill : 'transparent' }}>
-          <T w="s" size={15} color={value === k ? C.white : C.mut} center>{label}</T>
-        </Pressable>
-      ))}
+    <Row gap={4} style={{ backgroundColor: C.segTrack, borderRadius: 26, padding: 4 }}>
+      {options.map(([k, label]) => {
+        const on = value === k;
+        return (
+          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="button" accessibilityState={{ selected: on }}
+            style={[{ flex: 1, minHeight: 44, borderRadius: 22, justifyContent: 'center', paddingHorizontal: 8 }, on && { backgroundColor: C.segPill, shadowColor: '#000', shadowOpacity: isDark() ? 0 : 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: on ? 2 : 0 }]}>
+            <T w={on ? 's' : 'm'} size={15} color={on ? C.blue : C.mut} center>{label}</T>
+          </Pressable>
+        );
+      })}
     </Row>
   );
 }

@@ -43,7 +43,7 @@ export default function PayDay() {
       <Card>
         <T w="s">أقساطك القادمة ستكون في</T>
         {preview.map((d) => (
-          <Row key={d} gap={8}><Ionicons name="calendar" size={16} color={C.blue} /><T>{dateAr(d)}</T></Row>
+          <Row key={d} gap={8}><Ionicons name="calendar" size={16} color={C.icon} /><T>{dateAr(d)}</T></Row>
         ))}
       </Card>
 

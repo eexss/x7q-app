@@ -87,7 +87,8 @@ export function applyHardship(order, now, reason = '') {
   const months = GRACE_MONTHS;
   return {
     ...order,
-    installments: order.installments.map((i) => (i.paid ? i : { ...i, due: addMonths(i.due, months) })),
+    // `graced` marks a moved installment: it no longer counts as paid on time on the trust ladder.
+    installments: order.installments.map((i) => (i.paid ? i : { ...i, due: addMonths(i.due, months), graced: true })),
     hardship: [...(order.hardship || []), { at: now, months, reason }],
   };
 }

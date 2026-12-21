@@ -169,7 +169,7 @@ export default function CardScreen() {
               {k > 0 && <Divider />}
               <Row style={{ justifyContent: 'space-between', paddingVertical: 8 }}>
                 <Row gap={10}>
-                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={(SAMPLE_SPENDS.find((x) => x[0] === o.merchant) || [])[1] || 'storefront'} size={18} color={C.blue} />
                   </View>
                   <View>
@@ -205,8 +205,8 @@ function Line({ k, v }) {
 function Quick({ icon, label, color, bg, onPress, disabled }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [{ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, alignItems: 'center', gap: 6, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }, shadow]}>
-      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: tint(bg, color), alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={20} color={soft(color)} />
+      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={20} color={C.icon} />
       </View>
       <T w="s" size={13} center>{label}</T>
     </Pressable>

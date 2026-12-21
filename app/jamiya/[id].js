@@ -49,7 +49,7 @@ export default function Jamiya() {
         <Button title={`ادفع مساهمة الشهر ${due.month}: ${fmt(j.amount + j.fee)}`} onPress={() => pay(due)} />
       ) : (
         <Row gap={8} style={{ backgroundColor: C.blueSoft, borderRadius: 14, padding: 12 }}>
-          <Ionicons name="time" size={20} color={C.blue} />
+          <Ionicons name="time" size={20} color={C.icon} />
           <T color={C.blue} style={{ flex: 1 }}>لا مساهمة مستحقة الآن. جرّب «مرور شهر» من حسابي.</T>
         </Row>
       )}

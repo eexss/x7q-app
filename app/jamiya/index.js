@@ -26,8 +26,8 @@ export default function Jamiyas() {
         <T w="s" size={16}>كيف تعمل؟</T>
         {HOW.map(([icon, t, d], i) => (
           <Row key={t} gap={12}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={icon} size={20} color={C.blue} />
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={icon} size={20} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="s">{i + 1}. {t}</T>

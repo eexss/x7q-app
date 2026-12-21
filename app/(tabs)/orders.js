@@ -95,8 +95,8 @@ export default function Orders() {
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Pressable onPress={() => router.push(`/order/${x.o.id}`)} style={{ flex: 1 }}>
                     <Row gap={10}>
-                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
-                        <Ionicons name="storefront" size={20} color={C.blue} />
+                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                        <Ionicons name="storefront" size={20} color={C.icon} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <T w="s">{x.o.merchant}</T>
@@ -115,13 +115,7 @@ export default function Orders() {
 
       {view === 'orders' && (
         <>
-          <Row gap={8}>
-            {[['active', 'الحالية'], ['done', 'المكتملة']].map(([k, label]) => (
-              <Pressable key={k} onPress={() => setTab(k)} style={{ paddingHorizontal: 16, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: tab === k ? C.ink : C.card }}>
-                <T w="s" size={14} color={tab === k ? C.white : C.ink}>{label}</T>
-              </Pressable>
-            ))}
-          </Row>
+          <Segments options={[['active', 'الحالية'], ['done', 'المكتملة']]} value={tab} onChange={setTab} />
           {list.length === 0 ? (
             <Card style={{ alignItems: 'center', paddingVertical: 30 }}>
               <T color={C.mut} center>{tab === 'active' ? 'لا توجد مشتريات حالية' : 'لا توجد مشتريات مكتملة بعد'}</T>

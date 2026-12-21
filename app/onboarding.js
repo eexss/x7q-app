@@ -51,8 +51,8 @@ export default function Onboarding() {
           {POINTS.map(([icon, t, d]) => (
             <Card key={t}>
               <Row gap={12} style={{ alignItems: 'flex-start' }}>
-                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={icon} size={22} color={C.white} />
+                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={icon} size={22} color={C.icon} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <T w="s" size={16}>{t}</T>

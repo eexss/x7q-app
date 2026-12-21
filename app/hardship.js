@@ -65,6 +65,8 @@ export default function Hardship() {
         </Row>
       </Card>
 
+      <RankNotice />
+
       <View style={{ gap: 8 }}>
         {FACTS.map(([icon, fg, bg, t, d]) => (
           <Row key={t} gap={12} style={{ backgroundColor: C.card, borderRadius: 16, padding: 12 }}>
@@ -191,6 +193,7 @@ export default function Hardship() {
               </Row>
             );
           })()}
+          <RankNotice short />
           <Button title="إرسال طلب مهلة شهر" onPress={submit} disabled={!canSend} />
         </>
       )}
@@ -205,6 +208,21 @@ function Step({ n, title }) {
         <T w="b" size={14} color={C.white} center>{n}</T>
       </View>
       <T w="s" size={17}>{title}</T>
+    </Row>
+  );
+}
+
+// The grace request is always granted, but it is not free for the member's rank. Said plainly, twice.
+function RankNotice({ short }) {
+  return (
+    <Row gap={10} style={{ backgroundColor: C.warnSoft, borderRadius: 16, padding: 14, alignItems: 'flex-start' }}>
+      <Ionicons name="warning" size={20} color={C.warn} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <T w="s" size={15} color={C.warn}>طلب المهلة يؤثر على تصنيفك</T>
+        {!short && <T size={13} color={C.ink}>الأقساط المؤجَّلة لا تُحسب «في موعدها» في سلّم الثقة، فقد تتأخر ترقيتك. وإن تجاوزت مهلتين في آخر 5 مشتريات يُخفَّض حدّك إلى النصف وتُوقف البطاقة مؤقتًا.</T>}
+        {short && <T size={13} color={C.ink}>أقساط هذه المهلة لن تُحسب للترقية في سلّم الثقة.</T>}
+        <T size={13} color={C.mut}>المبلغ لا يزيد ولا غرامة، ويبقى حقك في المهلة قائمًا.</T>
+      </View>
     </Row>
   );
 }

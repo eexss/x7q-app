@@ -59,7 +59,7 @@ export default function Sharia() {
           <Card style={{ gap: 10 }}>
             {[1, 2, 3].map((n) => (
               <Row key={n} gap={12}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="person" size={20} color={C.blue2} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -77,7 +77,7 @@ export default function Sharia() {
                 {i > 0 && <Divider />}
                 <Row style={{ justifyContent: 'space-between', paddingVertical: 8 }}>
                   <Row gap={10}>
-                    <Ionicons name={icon} size={18} color={C.blue} />
+                    <Ionicons name={icon} size={18} color={C.icon} />
                     <T w="s">{t}</T>
                   </Row>
                   <Tag text="بانتظار الاعتماد" tone="warn" />

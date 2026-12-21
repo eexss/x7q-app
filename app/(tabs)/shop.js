@@ -29,12 +29,12 @@ export default function Shop() {
       <Header title="تسوّق" sub="متاجر شريكة تقسّط معها مباشرة من التطبيق" />
 
       <View style={{ backgroundColor: C.homeCard, borderRadius: 22, padding: 18, gap: 6, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', left: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+        <View style={{ position: 'absolute', left: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: C.heroBox }} />
         <Row gap={10}>
-          <Ionicons name="sparkles" size={20} color="#FFD66B" />
-          <T w="b" size={18} color={C.white}>قسّط على 4 بلا أي زيادة</T>
+          <Ionicons name="sparkles" size={20} color={C.icon} />
+          <T w="b" size={18} color={C.onHero}>قسّط على 4 بلا أي زيادة</T>
         </Row>
-        <T size={14} color={C.onBlue}>اختر من المتاجر الشريكة، وادفع ربع المبلغ اليوم والباقي على 3 أشهر.</T>
+        <T size={14} color={C.onHero2}>اختر من المتاجر الشريكة، وادفع ربع المبلغ اليوم والباقي على 3 أشهر.</T>
       </View>
 
       <Row gap={8}>
@@ -50,8 +50,8 @@ export default function Shop() {
           const hh = String(Math.floor(left / 36e5)).padStart(2, '0'), mm = String(Math.floor((left % 36e5) / 6e4)).padStart(2, '0'), ss = String(Math.floor((left % 6e4) / 1e3)).padStart(2, '0');
           return (
             <View key={d.store + d.product} style={[{ width: 220, backgroundColor: C.card, borderRadius: 18, overflow: 'hidden' }, shadow]}>
-              <View style={{ height: 110, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={p.icon} size={46} color={soft(c.fg)} />
+              <View style={{ height: 110, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={p.icon} size={46} color={C.icon} />
                 <Row gap={0} style={{ position: 'absolute', top: 10, right: 10, borderRadius: 8, overflow: 'hidden' }}>
                   <View style={{ backgroundColor: C.card, paddingHorizontal: 8, paddingVertical: 2 }}><T w="b" size={13} color={C.blue}>خصم {d.off}%</T></View>
                   <View style={{ backgroundColor: C.fill, paddingHorizontal: 8, paddingVertical: 2 }}><T w="b" size={13} color={C.white} style={{ writingDirection: 'ltr' }}>{hh}:{mm}:{ss}</T></View>
@@ -74,7 +74,7 @@ export default function Shop() {
       </ScrollView>
 
       <Row gap={8}>
-        <Ionicons name="people" size={20} color={C.blue} />
+        <Ionicons name="people" size={20} color={C.icon} />
         <T w="b" size={18}>شراء جماعي</T>
         <T size={13} color={C.mut} style={{ flex: 1 }}>كلما اكتمل العدد زاد الخصم</T>
       </Row>
@@ -84,8 +84,8 @@ export default function Shop() {
         return (
           <Pressable key={g.id} onPress={() => router.push(`/group/${g.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 12, opacity: pressed ? 0.85 : 1 }, shadow]}>
             <Row gap={12}>
-              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={p.icon} size={26} color={soft(c.fg)} />
+              <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={p.icon} size={26} color={C.icon} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T w="s">{p.name}</T>
@@ -121,14 +121,14 @@ export default function Shop() {
           return (
             <Pressable key={s.id} onPress={() => router.push(`/store/${s.id}`)} style={({ pressed }) => [{ backgroundColor: C.card, borderRadius: 18, padding: 14, opacity: pressed ? 0.85 : 1 }, shadow]}>
               <Row gap={12}>
-                <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: tint(c.bg, c.fg), alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={c.icon} size={26} color={soft(c.fg)} />
+                <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={c.icon} size={26} color={C.icon} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T w="s" size={17}>{s.name}</T>
                   <T size={13} color={C.mut}>{s.tagline} · من {fmt(Math.round((from / 4) * 100) / 100)} شهريًا</T>
-                  <View style={{ alignSelf: 'flex-end', backgroundColor: tint(c.bg, c.fg), borderRadius: 8, paddingHorizontal: 8, marginTop: 2 }}>
-                    <T w="m" size={12} color={soft(c.fg)}>{s.offer}</T>
+                  <View style={{ alignSelf: 'flex-end', backgroundColor: C.iconBg, borderRadius: 8, paddingHorizontal: 8, marginTop: 2 }}>
+                    <T w="m" size={12} color={C.icon}>{s.offer}</T>
                   </View>
                 </View>
                 <Ionicons name={CHEV()} size={20} color={C.mut} />

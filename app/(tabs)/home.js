@@ -70,7 +70,7 @@ export default function Home() {
         <Card tone="blue" style={{ backgroundColor: C.homeCard }}>
           <Row gap={14}>
             <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark() ? C.chip : C.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="qr-code" size={24} color={C.blue} />
+              <Ionicons name="qr-code" size={24} color={C.icon} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="s" size={17} color={C.white}>امسح رمز الدفع</T>
@@ -89,8 +89,8 @@ export default function Home() {
           ['heart', 'الصدقة', state.charity?.on ? fmt(state.charity.total) : 'قرّب قسطك', '#15784A', '#E1F3E8', '/account/charity'],
         ].map(([icon, t, sub, fg, bg, to]) => (
           <Pressable key={to} onPress={() => router.push(to)} style={({ pressed }) => ({ flex: 1, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 4, opacity: pressed ? 0.8 : 1 })}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: tint(bg, fg), alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={icon} size={20} color={soft(fg)} />
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={icon} size={20} color={C.icon} />
             </View>
             <T w="s" size={13} center numberOfLines={1}>{t}</T>
             <T size={10} color={C.mut} center numberOfLines={1}>{sub}</T>
@@ -103,7 +103,7 @@ export default function Home() {
           <View style={{ gap: 8 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <T w="b" size={17}>بطاقتي</T>
-              <Row gap={4}><T w="s" size={14} color={C.blue}>إدارة البطاقة</T><Ionicons name={CHEV()} size={16} color={C.blue} /></Row>
+              <Row gap={4}><T w="s" size={14} color={C.blue}>إدارة البطاقة</T><Ionicons name={CHEV()} size={16} color={C.icon} /></Row>
             </Row>
             <CardFace last4={state.card.last4} expiry={state.card.expiry} name={state.user?.name} frozen={state.card.frozen || risk.restricted} badge={risk.restricted ? 'موقوفة' : 'مجمّدة'} plan platinum={trust.id === 'diamond'} />
           </View>

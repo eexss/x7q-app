@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Pressable, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Header, T, Row, Card, Button, Divider } from '../../src/ui';
+import { Screen, Header, T, Row, Card, Button, Divider, Segments } from '../../src/ui';
 import { C, F } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
@@ -57,13 +57,7 @@ export default function NewJamiya() {
         <Input value={name} onChangeText={setName} />
 
         <Label t="المبلغ الشهري لكل عضو" />
-        <Row gap={8}>
-          {[500, 1000, 2000, 3000].map((a) => (
-            <Pressable key={a} onPress={() => setAmount(a)} style={{ flex: 1, height: 46, borderRadius: 12, justifyContent: 'center', backgroundColor: amount === a ? C.fill : C.card }}>
-              <T w="s" color={amount === a ? C.white : C.ink} center>{a.toLocaleString('en-US')}</T>
-            </Pressable>
-          ))}
-        </Row>
+        <Segments options={[500, 1000, 2000, 3000].map((a) => [a, a.toLocaleString('en-US')])} value={amount} onChange={setAmount} />
 
         <Label t={`الأعضاء (${n} مع نفسك)`} />
         <Card style={{ gap: 6 }}>
