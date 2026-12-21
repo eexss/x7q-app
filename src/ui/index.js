@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Text, View, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -5,9 +6,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { C, F, R, shadow, isDark } from '../theme';
 import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV } from '../i18n';
 
+// Inside a top summary card, white text and on-blue text take that card's own colors,
+// so the card can be a light blue (light mode) or a dark card (dark mode) without editing each screen.
+const HeroCtx = createContext(false);
+export const heroColor = (color) => (color === C.white ? C.onHero : color === C.onBlue ? C.onHero2 : color);
+
 // Text follows the app language: right-to-left Arabic or left-to-right English.
 export function T({ w = 'r', size = 16, color, center, style, children, ...rest }) {
   useLang();
+  if (useContext(HeroCtx)) color = heroColor(color);
   return (
     <Text
       {...rest}
@@ -57,15 +64,18 @@ export function Header({ title, sub, onBack, children, style }) {
       {!!title && <T w="b" size={27}>{title}</T>}
       {!!sub && <T size={15} color={C.mut}>{sub}</T>}
       {!!children && (
-        <View style={[{ backgroundColor: C.fill, borderRadius: 26, padding: 22, gap: 6, marginTop: title || onBack ? 8 : 0 }, style]}>{children}</View>
+        <HeroCtx.Provider value>
+          <View style={[{ backgroundColor: C.homeCard, borderRadius: 26, padding: 22, gap: 6, marginTop: title || onBack ? 8 : 0 }, style]}>{children}</View>
+        </HeroCtx.Provider>
       )}
     </View>
   );
 }
 
-export const Card = ({ style, children, tone }) => (
-  <View style={[cardStyle(), tone === 'blue' && { backgroundColor: C.fill }, tone === 'soft' && { backgroundColor: C.blueSoft, shadowOpacity: 0, elevation: 0 }, style]}>{children}</View>
-);
+export const Card = ({ style, children, tone }) => {
+  const box = <View style={[cardStyle(), tone === 'blue' && { backgroundColor: C.homeCard }, tone === 'soft' && { backgroundColor: C.blueSoft, shadowOpacity: 0, elevation: 0 }, style]}>{children}</View>;
+  return tone === 'blue' ? <HeroCtx.Provider value>{box}</HeroCtx.Provider> : box;
+};
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
   const bg = { primary: C.fill, secondary: C.blueSoft, ghost: 'transparent', ghostLight: 'transparent', danger: C.bad, light: isDark() ? C.chip : C.white }[kind];
@@ -80,7 +90,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, loading, st
       {loading ? <ActivityIndicator color={fg} /> : (
         <Row gap={8} style={{ justifyContent: 'center' }}>
           {icon}
-          <T w="s" size={16} color={fg} center>{title}</T>
+          <HeroCtx.Provider value={false}><T w="s" size={16} color={fg} center>{title}</T></HeroCtx.Provider>
         </Row>
       )}
     </Pressable>
@@ -114,7 +124,8 @@ export function Segments({ options, value, onChange }) {
 }
 
 export function Tag({ text, tone = 'mut' }) {
-  const map = { ok: [C.okSoft, C.ok], warn: [C.warnSoft, C.warn], bad: [C.badSoft, C.bad], blue: [C.blueSoft, C.blue], mut: [C.chip, C.mut], white: ['rgba(255,255,255,0.2)', C.white] };
+  const hero = useContext(HeroCtx);
+  const map = { ok: [C.okSoft, C.ok], warn: [C.warnSoft, C.warn], bad: [C.badSoft, C.bad], blue: [C.blueSoft, C.blue], mut: [C.chip, C.mut], white: hero ? [C.heroTrack, C.onHero] : ['rgba(255,255,255,0.2)', C.white] };
   const [bg, fg] = map[tone];
   return (
     <View style={{ backgroundColor: bg, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' }}>
@@ -124,6 +135,7 @@ export function Tag({ text, tone = 'mut' }) {
 }
 
 export function Meter({ value, max, color, track }) {
+  if (useContext(HeroCtx)) { color = color === C.white ? C.fill : color; if (track && track.startsWith('rgba(255')) track = C.heroTrack; }
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: track || C.line, overflow: 'hidden', flexDirection: ROWDIR() }}>

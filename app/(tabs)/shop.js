@@ -28,7 +28,7 @@ export default function Shop() {
     <Screen tabs>
       <Header title="تسوّق" sub="متاجر شريكة تقسّط معها مباشرة من التطبيق" />
 
-      <View style={{ backgroundColor: C.fill, borderRadius: 22, padding: 18, gap: 6, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: C.homeCard, borderRadius: 22, padding: 18, gap: 6, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', left: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.08)' }} />
         <Row gap={10}>
           <Ionicons name="sparkles" size={20} color="#FFD66B" />

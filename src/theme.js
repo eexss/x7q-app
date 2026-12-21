@@ -22,7 +22,10 @@ const LIGHT = {
   beige: '#E3DFD3',
   tabBar: '#FFFFFF',
   shadow: '#3B3320',
-  homeCard: '#0098EF',    // next payment and scan cards on Home
+  homeCard: '#DDEFFC',    // top summary cards: a light, calm blue in light mode
+  onHero: '#0B1633',      // text on those cards
+  onHero2: '#45617F',
+  heroTrack: 'rgba(11,22,51,0.10)',
   fill: '#0098EF',        // filled buttons and selected options
   okFill: '#14804F',      // filled green behind white text
 };
@@ -52,6 +55,9 @@ const DARK = {
   tabBar: '#1E2536',
   shadow: '#000000',
   homeCard: '#191F2D',    // same as cards, like "nothing due today"
+  onHero: '#FFFFFF',
+  onHero2: '#B8C3D6',
+  heroTrack: 'rgba(255,255,255,0.18)',
   okFill: '#1F7F55',
 };
 
