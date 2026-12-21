@@ -6,7 +6,7 @@ import { Screen, Header, T, Row, Card, Button, Choice, Divider } from '../src/ui
 import { C, F } from '../src/theme';
 import { useStore } from '../src/store';
 import { fmt, dateAr } from '../src/format';
-import { isDone, remaining, applyHardship } from '../src/domain/orders';
+import { isDone, remaining, applyHardship, MAX_GRACES, RECENT_ORDERS } from '../src/domain/orders';
 import { confirmWithDevice } from '../src/auth';
 
 const REASONS = [
@@ -28,7 +28,7 @@ export default function Hardship() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const { order: preselect } = useLocalSearchParams();
   const fixed = typeof preselect === 'string';
-  const { state, today, hardship } = useStore();
+  const { state, today, hardship, risk } = useStore();
   const active = state.orders.filter((o) => !isDone(o));
   const [orderId, setOrderId] = useState(typeof preselect === 'string' ? preselect : active[0]?.id);
   const [reason, setReason] = useState(REASONS[0][1]);
@@ -175,6 +175,21 @@ export default function Hardship() {
             </View>
           </Row>
 
+          {(() => {
+            const inRecent = state.orders.slice(0, RECENT_ORDERS).some((o) => o.id === order.id);
+            const after = risk.graceInLast5 + (inRecent ? 1 : 0);
+            const warn = after > MAX_GRACES;
+            return (
+              <Row gap={10} style={{ backgroundColor: warn ? C.badSoft : C.blueSoft, borderRadius: 14, padding: 12, alignItems: 'flex-start' }}>
+                <Ionicons name={warn ? 'warning' : 'information-circle'} size={20} color={warn ? C.bad : C.blue} />
+                <T size={13} color={warn ? C.bad : C.ink} style={{ flex: 1 }}>
+                  {warn
+                    ? `هذه ستكون المهلة رقم ${after} في آخر ${RECENT_ORDERS} مشتريات. بعدها تُوقف البطاقة مؤقتًا ويُخفض حدّك إلى النصف، دون أي زيادة على المبالغ.`
+                    : `مهلك في آخر ${RECENT_ORDERS} مشتريات: ${risk.graceInLast5} من ${MAX_GRACES}. تجاوز ${MAX_GRACES} يوقف البطاقة ويخفض الحد مؤقتًا.`}
+                </T>
+              </Row>
+            );
+          })()}
           <Button title="إرسال طلب مهلة شهر" onPress={submit} disabled={!canSend} />
         </>
       )}

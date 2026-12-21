@@ -29,6 +29,8 @@ export default function RootLayout() {
           <Stack.Screen name="offer" />
           <Stack.Screen name="order/[id]" />
           <Stack.Screen name="hardship" />
+          <Stack.Screen name="card" />
+          <Stack.Screen name="card-subscribe" options={{ gestureEnabled: false }} />
           <Stack.Screen name="store/[id]" />
         </Stack>
       </StoreProvider>

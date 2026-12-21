@@ -9,6 +9,7 @@ import { fmt } from '../../src/format';
 import { outstanding } from '../../src/domain/orders';
 import { LIMITS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
+import RiskBanner from '../../src/components/RiskBanner';
 
 const FACTORS = [
   ['document-text', 'سجلك الائتماني', 'من الشركة السعودية للمعلومات الائتمانية (سمة)'],
@@ -18,14 +19,14 @@ const FACTORS = [
 
 export default function Limit() {
   const router = useRouter();
-  const { state } = useStore();
+  const { state, limits, risk } = useStore();
   const [asked, setAsked] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
   const rows = [
-    ['4 دفعات بلا زيادة', 'سداد عن العميل', LIMITS.short, outstanding(state.orders, 'short')],
-    ['مرابحة 6 و12 شهرًا', 'بيع بربح معلوم', LIMITS.long, outstanding(state.orders, 'long')],
+    ['4 دفعات بلا زيادة', 'سداد عن العميل', limits.short, outstanding(state.orders, 'short'), LIMITS.short],
+    ['مرابحة 6 و12 شهرًا', 'بيع بربح معلوم', limits.long, outstanding(state.orders, 'long'), LIMITS.long],
   ];
-  const totalAvail = round2(rows.reduce((s, r) => s + r[2] - r[3], 0));
+  const totalAvail = round2(rows.reduce((s, r) => s + Math.max(0, r[2] - r[3]), 0));
 
   return (
     <Screen>
@@ -34,26 +35,27 @@ export default function Limit() {
         <T w="b" size={34} color={C.white}>{fmt(totalAvail)}</T>
       </Header>
 
-      {rows.map(([t, sub, max, used]) => (
+      <RiskBanner risk={risk} />
+      {rows.map(([t, sub, max, used, full]) => (
         <Card key={t}>
           <Row style={{ justifyContent: 'space-between' }}>
             <View>
               <T w="s" size={16}>{t}</T>
               <T size={13} color={C.mut}>{sub}</T>
             </View>
-            <T w="b" size={18} color={C.ok}>{fmt(round2(max - used))}</T>
+            <T w="b" size={18} color={C.ok}>{fmt(Math.max(0, round2(max - used)))}</T>
           </Row>
           <Meter value={max - used} max={max} color={C.ok} track={C.okSoft} />
           <Row style={{ justifyContent: 'space-between' }}>
             <T size={13} color={C.mut}>مستخدم {fmt(used)}</T>
-            <T size={13} color={C.mut}>الحد {fmt(max)}</T>
+            <T size={13} color={max < full ? C.bad : C.mut}>الحد {fmt(max)}{max < full ? ` (خُفّض من ${fmt(full)})` : ''}</T>
           </Row>
         </Card>
       ))}
 
       <T w="s" size={17}>كيف يُحدَّد حدّك؟</T>
       <Card style={{ gap: 12 }}>
-        {FACTORS.map(([icon, t, d]) => (
+        {[...FACTORS, ['hand-left', 'المهل والتأخير', 'أكثر من مهلتين في آخر 5 مشتريات، أو قسط متأخر، يخفض الحد إلى النصف ويوقف البطاقة مؤقتًا']].map(([icon, t, d]) => (
           <Row key={t} gap={12} style={{ alignItems: 'flex-start' }}>
             <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon} size={18} color={C.blue} />

@@ -20,8 +20,9 @@ export default function Offer() {
   const { q } = useLocalSearchParams();
   const router = useRouter();
   const { state, today, buy, stamp } = useStore();
+  const eligNow = (id) => checkEligibility(state.orders, parsed.total, id, today);
   const parsed = parseOrderQR(typeof q === 'string' ? q : '');
-  const [planId, setPlanId] = useState(() => (parsed.ok && ['p4', 'p6', 'p12'].find((id) => checkEligibility(state.orders, parsed.total, id).ok)) || 'p4');
+  const [planId, setPlanId] = useState(() => (parsed.ok && ['p4', 'p6', 'p12'].find((id) => eligNow(id).ok)) || 'p4');
   const [agree, setAgree] = useState(false);
   const [phase, setPhase] = useState('choose'); // choose | running | done
   const [doneSteps, setDoneSteps] = useState(0);
@@ -43,7 +44,7 @@ export default function Offer() {
 
   const { merchant, items, total } = parsed;
   const plan = PLANS[planId];
-  const elig = (id) => checkEligibility(state.orders, total, id);
+  const elig = (id) => checkEligibility(state.orders, total, id, today);
   const { grand, installments } = buildSchedule(total, planId, today);
   const owed = round2(grand - installments[0].amount);
   const steps = STEPS[plan.contract];

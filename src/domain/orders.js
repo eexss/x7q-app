@@ -54,13 +54,15 @@ export function outstanding(orders, kind) {
   return fromH(orders.filter((o) => PLANS[o.planId].kind === kind).reduce((s, o) => s + unpaidH(o), 0));
 }
 
-export function checkEligibility(orders, total, planId) {
+// When a date is given, the customer's risk status can lower the limit (see riskStatus).
+export function checkEligibility(orders, total, planId, todayYmd) {
   const p = PLANS[planId];
   const grand = grandTotal(total, planId);
+  const limits = todayYmd ? effectiveLimits(orders, todayYmd) : LIMITS;
   // Only the part not paid at checkout adds to what the customer owes.
   const { installments } = buildSchedule(total, planId, '2000-01-01');
   const newDebtH = installments.slice(1).reduce((s, i) => s + toH(i.amount), 0);
-  const availableH = toH(LIMITS[p.kind]) - toH(outstanding(orders, p.kind));
+  const availableH = toH(limits[p.kind]) - toH(outstanding(orders, p.kind));
   return { ok: total > 0 && newDebtH <= availableH, available: fromH(Math.max(0, availableH)), grand };
 }
 
@@ -109,4 +111,26 @@ export function noteStatus(order) {
 export function autoPayDue(order, todayYmd) {
   if (!order.installments.some((i) => !i.paid && i.due <= todayYmd)) return order;
   return { ...order, installments: order.installments.map((i) => (!i.paid && i.due <= todayYmd ? { ...i, paid: true, paidAt: i.due, auto: true } : i)) };
+}
+
+// Risk rule: a customer with a late installment, or with more than MAX_GRACES grace requests across
+// their last RECENT_ORDERS purchases, cannot use or subscribe to the card, and their limits drop to
+// RESTRICTED_FACTOR of normal. Orders are kept newest first.
+export const RECENT_ORDERS = 5;
+export const MAX_GRACES = 2;
+export const RESTRICTED_FACTOR = 0.5;
+
+export function riskStatus(orders, todayYmd) {
+  const graceInLast5 = orders.slice(0, RECENT_ORDERS).reduce((n, o) => n + (o.hardship?.length || 0), 0);
+  const overdue = orders.reduce((n, o) => n + o.installments.filter((i) => instStatus(i, todayYmd) === 'overdue').length, 0);
+  const reasons = [];
+  if (overdue > 0) reasons.push('overdue');
+  if (graceInLast5 > MAX_GRACES) reasons.push('graces');
+  const restricted = reasons.length > 0;
+  return { restricted, reasons, overdue, graceInLast5, limitFactor: restricted ? RESTRICTED_FACTOR : 1 };
+}
+
+export function effectiveLimits(orders, todayYmd) {
+  const f = riskStatus(orders, todayYmd).limitFactor;
+  return { short: fromH(Math.round(toH(LIMITS.short) * f)), long: fromH(Math.round(toH(LIMITS.long) * f)) };
 }

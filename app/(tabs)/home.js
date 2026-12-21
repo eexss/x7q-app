@@ -8,10 +8,12 @@ import { fmt, dateAr } from '../../src/format';
 import { outstanding, instStatus, isDone } from '../../src/domain/orders';
 import { LIMITS } from '../../src/domain/plans';
 import OrderCard from '../../src/components/OrderCard';
+import CardFace from '../../src/components/CardFace';
+import RiskBanner from '../../src/components/RiskBanner';
 
 export default function Home() {
   const router = useRouter();
-  const { state, today } = useStore();
+  const { state, today, risk, limits } = useStore();
   const orders = state.orders;
   const active = orders.filter((o) => !isDone(o));
   const upcoming = active
@@ -47,7 +49,8 @@ export default function Home() {
         )}
       </Header>
 
-      {overdue.length > 0 && (
+      <RiskBanner risk={risk} compact />
+      {overdue.length > 0 && !risk.restricted && (
         <Pressable onPress={() => router.push(`/hardship?order=${overdue[0].order.id}`)}>
           <Card style={{ backgroundColor: C.badSoft }}>
             <Row>
@@ -73,10 +76,35 @@ export default function Home() {
         </Card>
       </Pressable>
 
+      <Pressable onPress={() => router.push('/card')} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+        {state.card?.issued ? (
+          <View style={{ gap: 8 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T w="b" size={17}>بطاقتي</T>
+              <Row gap={4}><T w="s" size={14} color={C.blue}>إدارة البطاقة</T><Ionicons name="chevron-back" size={16} color={C.blue} /></Row>
+            </Row>
+            <CardFace last4={state.card.last4} expiry={state.card.expiry} name={state.user?.name} frozen={state.card.frozen || risk.restricted} badge={risk.restricted ? 'موقوفة' : 'مجمّدة'} plan />
+          </View>
+        ) : (
+          <Card>
+            <Row gap={14}>
+              <View style={{ width: 64, height: 42, borderRadius: 8, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
+                <Mark size={22} light />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="s" size={16}>بطاقة Pay leeway</T>
+                <T size={13} color={C.mut}>أضفها لـ Apple Wallet وقسّط مشترياتك من أي محل</T>
+              </View>
+              <Ionicons name="chevron-back" size={20} color={C.mut} />
+            </Row>
+          </Card>
+        )}
+      </Pressable>
+
       <Card>
         <T w="s" size={16}>المتاح لك</T>
-        <Limit label="4 دفعات بلا زيادة" used={usedShort} max={LIMITS.short} />
-        <Limit label="مرابحة 6 و12 شهرًا" used={usedLong} max={LIMITS.long} />
+        <Limit label="4 دفعات بلا زيادة" used={usedShort} max={limits.short} />
+        <Limit label="مرابحة 6 و12 شهرًا" used={usedLong} max={limits.long} />
       </Card>
 
       {active.length > 0 && <T w="s" size={17} style={{ marginTop: 6 }}>مشترياتك الحالية</T>}

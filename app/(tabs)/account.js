@@ -35,10 +35,10 @@ function completion(u, methods) {
 
 export default function Account() {
   const router = useRouter();
-  const { state, today, advance, reset, lock, setAutopay, setNotify } = useStore();
+  const { state, today, limits, risk, advance, reset, lock, setAutopay, setNotify } = useStore();
   const [confirmOut, setConfirmOut] = useState(false);
   const u = state.user;
-  const available = round2(LIMITS.short - outstanding(state.orders, 'short') + LIMITS.long - outstanding(state.orders, 'long'));
+  const available = round2(Math.max(0, limits.short - outstanding(state.orders, 'short')) + Math.max(0, limits.long - outstanding(state.orders, 'long')));
   const activeNotes = state.orders.filter((o) => o.note && noteStatus(o) === 'active');
   const notesTotal = round2(activeNotes.reduce((s, o) => s + o.note.amount, 0));
   const { pct, missing } = completion(u, state.methods);
@@ -118,6 +118,7 @@ export default function Account() {
       </MenuGroup>
 
       <MenuGroup title="الدفع">
+        <MenuItem icon="wallet" fg={C.white} bg={C.blue} title="بطاقة Pay leeway" sub={state.card?.issued ? `•••• ${state.card.last4}${state.card.frozen ? ' · مجمّدة' : state.card.inWallet ? ' · في Apple Wallet' : ''}` : 'أصدر بطاقتك وأضفها لـ Apple Wallet'} onPress={() => router.push('/card')} />
         <MenuItem icon="card" title="طرق الدفع" sub="البطاقات وApple Pay والطريقة الافتراضية" onPress={() => router.push('/account/payments')} />
         <MenuItem icon="repeat" fg="#7A3FC2" bg="#F1E7FD" title="الدفع التلقائي" sub={state.autopay ? 'يُخصم القسط تلقائيًا في موعده' : 'متوقف — تدفع كل قسط بنفسك'}
           right={<Switch value={!!state.autopay} onValueChange={setAutopay} trackColor={{ true: C.blue }} />} />

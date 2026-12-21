@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addMonths } from '../src/domain/dates.js';
 import { PLANS, LIMITS, buildSchedule } from '../src/domain/plans.js';
-import { createOrder, outstanding, checkEligibility, payNext, payAll, applyHardship, instStatus, remaining, noteStatus, GRACE_MONTHS, autoPayDue } from '../src/domain/orders.js';
+import { createOrder, outstanding, checkEligibility, payNext, payAll, applyHardship, instStatus, remaining, noteStatus, GRACE_MONTHS, autoPayDue, riskStatus, effectiveLimits } from '../src/domain/orders.js';
 import { parseOrderQR, encodeOrderQR } from '../src/domain/qr.js';
 
 const sum = (a) => Math.round(a.reduce((s, x) => s + x.amount, 0) * 100) / 100;
@@ -124,4 +124,44 @@ test('auto-pay pays what is due or late, never what is upcoming', () => {
   assert.deepEqual(a.installments.map((i) => i.paid), [true, true, true, false]);
   assert.deepEqual(a.installments.slice(1, 3).map((i) => [i.paidAt, i.auto]), [['2027-01-21', true], ['2027-02-21', true]]);
   assert.equal(a.installments[0].auto, undefined, 'the checkout payment is not marked automatic');
+});
+
+const mk = (n, day) => createOrder({ merchant: 'م' + n, items: [['x', 100, 1]], total: 100, planId: 'p4', now: day });
+
+test('more than two grace requests in the last 5 purchases restricts the customer and halves the limit', () => {
+  const day = '2026-12-01';
+  const five = [1, 2, 3, 4, 5].map((n) => mk(n, day));           // newest first, like the store keeps them
+  const two = five.map((o, i) => (i < 2 ? applyHardship(o, day) : o));
+  assert.equal(riskStatus(two, day).restricted, false);
+  assert.equal(riskStatus(two, day).graceInLast5, 2);
+  const three = five.map((o, i) => (i < 3 ? applyHardship(o, day) : o));
+  const r = riskStatus(three, day);
+  assert.equal(r.restricted, true);
+  assert.equal(r.graceInLast5, 3);
+  assert.deepEqual(effectiveLimits(three, day), { short: 1500, long: 6000 });
+  assert.deepEqual(effectiveLimits(two, day), { short: 3000, long: 12000 });
+});
+
+test('graces older than the last 5 purchases do not count', () => {
+  const day = '2026-12-01';
+  const old = [6, 7, 8].map((n) => applyHardship(mk(n, day), day));
+  const recent = [1, 2, 3, 4, 5].map((n) => mk(n, day));
+  assert.equal(riskStatus([...recent, ...old], day).restricted, false);
+});
+
+test('a late installment restricts the customer until it is paid', () => {
+  const o = mk(1, '2026-12-01');
+  assert.equal(riskStatus([o], '2027-01-01').restricted, false);   // due today, not late
+  const late = riskStatus([o], '2027-01-02');
+  assert.equal(late.restricted, true);
+  assert.equal(late.overdue, 1);
+  assert.equal(riskStatus([payNext(o, '2027-01-02')], '2027-01-02').restricted, false);
+});
+
+test('eligibility uses the reduced limit when a date is given', () => {
+  const day = '2026-12-01';
+  const three = [1, 2, 3, 4, 5].map((n, i) => (i < 3 ? applyHardship(mk(n, day), day) : mk(n, day)));
+  // 5 orders of 100 on p4 leave 375 owed; reduced short limit 1500 -> 1125 available
+  assert.equal(checkEligibility(three, 1600, 'p4').ok, true);        // without a date: full limit
+  assert.equal(checkEligibility(three, 1600, 'p4', day).ok, false);  // 1200 owed > 1125
 });
