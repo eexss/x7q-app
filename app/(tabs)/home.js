@@ -38,7 +38,7 @@ export default function Home() {
         </View>
         <Mark size={34} />
       </Row>
-      <Header style={{ gap: 2 }}>
+      <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
         <T color={C.onBlue} size={14}>القسط القادم</T>
         {next ? (
           <>
@@ -67,7 +67,7 @@ export default function Home() {
       )}
 
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-        <Card tone="blue">
+        <Card tone="blue" style={{ backgroundColor: C.homeCard }}>
           <Row gap={14}>
             <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="qr-code" size={24} color={C.blue} />

@@ -22,29 +22,30 @@ const LIGHT = {
   beige: '#E3DFD3',
   tabBar: '#FFFFFF',
   shadow: '#3B3320',
+  homeCard: '#0098EF',    // next payment and scan cards on Home
 };
 
-// Dark mode is a deep warm brown drawn from the logo's beige, not a cold navy.
 const DARK = {
   ...LIGHT,
   blue: '#0098EF',
   blue2: '#7CC8F5',
-  blueSoft: '#1E3340',
-  ground: '#1B1915',      // the beige, darkened
-  card: '#27241E',
-  chip: '#332F28',
-  ink: '#F2EDE3',         // beige-white text
-  mut: '#AFA796',
-  line: '#3A352C',
-  ok: '#4CC08A',
-  okSoft: '#1E3328',
+  blueSoft: '#0F3350',
+  ground: '#0F1320',
+  card: '#1A2030',
+  chip: '#252C3E',
+  ink: '#ECEFF6',
+  mut: '#9CA4B7',
+  line: '#2A3144',
+  ok: '#3DBE85',
+  okSoft: '#16352A',
   warn: '#F0B24E',
-  warnSoft: '#3A2E17',
-  bad: '#FF7466',
-  badSoft: '#3E211D',
+  warnSoft: '#3A2D14',
+  bad: '#FF6E61',
+  badSoft: '#3E1C1C',
   beige: '#E3DFD3',
-  tabBar: '#2C2922',
+  tabBar: '#1E2536',
   shadow: '#000000',
+  homeCard: '#123A5E',    // deep blue that stands apart from the dark ground
 };
 
 export const C = { ...LIGHT };
