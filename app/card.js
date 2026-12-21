@@ -53,7 +53,7 @@ export default function CardScreen() {
         <Header title={platinum ? 'بطاقة Pay leeway البلاتينية' : 'بطاقة Pay leeway'} sub="اشتراك يتيح لك التقسيط في أي محل" onBack={back} />
         <View style={{ paddingHorizontal: 10 }}><CardFace plan platinum={platinum} muted={blocked} /></View>
         <Row gap={10} style={{ backgroundColor: platinum ? C.okSoft : C.chip, borderRadius: 16, padding: 14, alignItems: 'flex-start' }}>
-          <Ionicons name="diamond" size={20} color={platinum ? C.ok : '#4A9DFF'} />
+          <Ionicons name="diamond" size={20} color={platinum ? C.ok : '#0098EF'} />
           <T size={14} color={platinum ? C.ok : C.ink} style={{ flex: 1 }}>{platinum ? 'رتبتك ماسي: بطاقتك البلاتينية مجانًا بلا رسوم اشتراك.' : 'أصحاب الرتبة الماسية في سلّم الثقة يحصلون على البطاقة البلاتينية مجانًا.'}</T>
         </Row>
         <RiskBanner risk={risk} />

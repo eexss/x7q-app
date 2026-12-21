@@ -1,8 +1,8 @@
 // Sample partner stores for the test app. Names and prices are made up.
 
 export const CATEGORIES = [
-  { id: 'all', name: 'الكل', icon: 'apps', fg: '#4A9DFF', bg: '#E5F1FF' },
-  { id: 'tech', name: 'إلكترونيات', icon: 'phone-portrait', fg: '#4A9DFF', bg: '#E5F1FF' },
+  { id: 'all', name: 'الكل', icon: 'apps', fg: '#0098EF', bg: '#E0F2FD' },
+  { id: 'tech', name: 'إلكترونيات', icon: 'phone-portrait', fg: '#0098EF', bg: '#E0F2FD' },
   { id: 'fashion', name: 'أزياء', icon: 'shirt', fg: '#B4235A', bg: '#FCE6EE' },
   { id: 'home', name: 'المنزل', icon: 'home', fg: '#15784A', bg: '#E1F3E8' },
   { id: 'beauty', name: 'عطور وتجميل', icon: 'flower', fg: '#7A3FC2', bg: '#F1E7FD' },

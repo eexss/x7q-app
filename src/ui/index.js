@@ -69,7 +69,7 @@ export const Card = ({ style, children, tone }) => (
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
   const bg = { primary: C.blue, secondary: C.blueSoft, ghost: 'transparent', ghostLight: 'transparent', danger: C.bad, light: C.white }[kind];
-  const fg = { primary: C.white, secondary: C.blue, ghost: C.blue, ghostLight: C.white, danger: C.white, light: '#4A9DFF' }[kind];
+  const fg = { primary: C.white, secondary: C.blue, ghost: C.blue, ghostLight: C.white, danger: C.white, light: '#0098EF' }[kind];
   return (
     <Pressable
       onPress={onPress}

@@ -35,7 +35,7 @@ export const LEVELS = [
   { id: 'bronze', name: 'برونزي', min: 0, factor: 1, color: '#A0612B', bg: '#F6E7D8' },
   { id: 'silver', name: 'فضي', min: 4, factor: 1.15, color: '#5F6B7D', bg: '#E8ECF2' },
   { id: 'gold', name: 'ذهبي', min: 10, factor: 1.3, color: '#A27A12', bg: '#FBF0CF' },
-  { id: 'diamond', name: 'ماسي', min: 20, factor: 1.5, color: '#4A9DFF', bg: '#E5F1FF' },
+  { id: 'diamond', name: 'ماسي', min: 20, factor: 1.5, color: '#0098EF', bg: '#E0F2FD' },
 ];
 
 // What each level unlocks. The top level gets the Platinum card with no subscription fee.
