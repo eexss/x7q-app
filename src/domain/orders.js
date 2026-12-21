@@ -5,8 +5,9 @@ import { toH, fromH } from './money.js';
 let seq = 0;
 const newId = () => 'PL' + Date.now().toString(36).toUpperCase().slice(-5) + (++seq).toString(36).toUpperCase();
 
-const MURABAHA_STEPS = ['promise', 'purchase', 'possession', 'sale', 'shipping'];
-const P4_STEPS = ['request', 'paid_merchant'];
+export const MURABAHA_STEPS = ['promise', 'purchase', 'possession', 'sale', 'note', 'shipping'];
+export const P4_STEPS = ['request', 'paid_merchant', 'note'];
+export const GRACE_MONTHS = 1;
 
 export const STEP_TEXT = {
   promise: { t: 'وعدك بالشراء', d: 'طلبت من Pay leeway شراء السلعة لك. هذا وعد وليس عقد بيع.' },
@@ -16,6 +17,7 @@ export const STEP_TEXT = {
   shipping: { t: 'الشحن إليك', d: 'يشحن التاجر السلعة إليك نيابةً عن Pay leeway.' },
   request: { t: 'طلب السداد عنك', d: 'طلبت من Pay leeway أن تسدد للتاجر عنك.' },
   paid_merchant: { t: 'السداد للتاجر', d: 'سددت Pay leeway الثمن كاملًا للتاجر، وتسدد أنت على 4 دفعات بلا أي زيادة.' },
+  note: { t: 'توقيع سند لأمر', d: 'توقّع سندًا لأمر إلكترونيًا عبر منصة نافذ بمبلغ الدين المتبقي فقط، بلا أي زيادة، ويُلغى عند السداد الكامل.' },
 };
 
 export function createOrder({ merchant, items, total, planId, now }) {
@@ -23,8 +25,10 @@ export function createOrder({ merchant, items, total, planId, now }) {
   if (!p) throw new Error('unknown plan');
   const { grand, installments } = buildSchedule(total, planId, now);
   const steps = p.contract === 'murabaha' ? MURABAHA_STEPS : P4_STEPS;
+  const owed = fromH(installments.filter((i) => !i.paid).reduce((s, i) => s + toH(i.amount), 0));
+  const id = newId();
   return {
-    id: newId(),
+    id,
     merchant,
     items,
     total,
@@ -34,6 +38,8 @@ export function createOrder({ merchant, items, total, planId, now }) {
     installments,
     created: now,
     contractLog: steps.map((step) => ({ step, at: now })),
+    // Promissory note documenting the debt: the amount owed after the first payment, never more.
+    note: { id: 'N' + id.slice(2), amount: owed, issuedAt: now, platform: 'nafith' },
     hardship: [],
   };
 }
@@ -73,9 +79,9 @@ export function payAll(order, now) {
   return { ...order, installments: order.installments.map((i) => (i.paid ? i : { ...i, paid: true, paidAt: now })) };
 }
 
-// Grace for a customer in hardship: unpaid due dates move later, amounts never change.
-export function applyHardship(order, months, now, reason = '') {
-  if (![1, 2, 3].includes(months)) throw new Error('months must be 1, 2 or 3');
+// Grace for a customer in hardship: unpaid due dates move one month later, amounts never change.
+export function applyHardship(order, now, reason = '') {
+  const months = GRACE_MONTHS;
   return {
     ...order,
     installments: order.installments.map((i) => (i.paid ? i : { ...i, due: addMonths(i.due, months) })),
@@ -92,4 +98,15 @@ export function instStatus(inst, todayYmd) {
 
 export function isDone(order) {
   return order.installments.every((i) => i.paid);
+}
+
+// The note stays in force until the debt is fully paid, then it is cancelled.
+export function noteStatus(order) {
+  return isDone(order) ? 'closed' : 'active';
+}
+
+// Automatic payment: settles every unpaid installment whose date has come, on its own due date.
+export function autoPayDue(order, todayYmd) {
+  if (!order.installments.some((i) => !i.paid && i.due <= todayYmd)) return order;
+  return { ...order, installments: order.installments.map((i) => (!i.paid && i.due <= todayYmd ? { ...i, paid: true, paidAt: i.due, auto: true } : i)) };
 }

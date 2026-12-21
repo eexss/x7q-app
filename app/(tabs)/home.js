@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
+import { Screen, Header, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
 import { C } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr } from '../../src/format';
@@ -24,52 +24,51 @@ export default function Home() {
 
   return (
     <Screen>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View>
-          <T size={14} color={C.mut}>أهلًا</T>
-          <T w="b" size={22}>{state.user?.name}</T>
-        </View>
-        <Mark size={38} />
-      </Row>
+      <Header style={{ paddingBottom: 26, gap: 2 }}>
+        <Row style={{ justifyContent: 'space-between', marginBottom: 14 }}>
+          <View>
+            <T size={14} color={C.onBlue}>أهلًا</T>
+            <T w="b" size={22} color={C.white}>{state.user?.name}</T>
+          </View>
+          <Mark size={36} light />
+        </Row>
+        <T color={C.onBlue} size={14}>القسط القادم</T>
+        {next ? (
+          <>
+            <T w="b" size={38} color={C.white}>{fmt(next.amount)}</T>
+            <T color={C.onBlue}>{dateAr(next.due)} · {next.order.merchant}</T>
+            <Button title="ادفع الآن" kind="light" style={{ marginTop: 14 }} onPress={() => router.push(`/order/${next.order.id}`)} />
+          </>
+        ) : (
+          <>
+            <T w="b" size={26} color={C.white}>لا أقساط عليك</T>
+            <T color={C.onBlue}>امسح رمز الدفع في أي متجر شريك لتبدأ</T>
+          </>
+        )}
+      </Header>
 
       {overdue.length > 0 && (
-        <Pressable onPress={() => router.push('/help')}>
-          <Card style={{ backgroundColor: C.badSoft, borderColor: '#F2C2BC' }}>
+        <Pressable onPress={() => router.push(`/hardship?order=${overdue[0].order.id}`)}>
+          <Card style={{ backgroundColor: C.badSoft }}>
             <Row>
               <Ionicons name="alert-circle" size={22} color={C.bad} />
-              <T w="s" color={C.bad} style={{ flex: 1 }}>عليك {overdue.length} قسط متأخر — لا غرامات، وإن تعسّرت اطلب مهلة</T>
+              <T w="s" color={C.bad} style={{ flex: 1 }}>عليك {overdue.length} قسط متأخر — لا غرامات، وإن تعسّرت اضغط هنا لطلب مهلة شهر</T>
             </Row>
           </Card>
         </Pressable>
       )}
 
-      <Card tone="blue" style={{ padding: 20, gap: 4 }}>
-        <T color="#C9D6FA" size={14}>القسط القادم</T>
-        {next ? (
-          <>
-            <T w="b" size={36} color={C.white}>{fmt(next.amount)}</T>
-            <T color="#E4EBFD">{dateAr(next.due)} · {next.order.merchant}</T>
-            <Button title="ادفع الآن" kind="light" style={{ marginTop: 12 }} onPress={() => router.push(`/order/${next.order.id}`)} />
-          </>
-        ) : (
-          <>
-            <T w="b" size={24} color={C.white}>لا أقساط عليك</T>
-            <T color="#E4EBFD">امسح رمز الدفع في أي متجر شريك لتبدأ</T>
-          </>
-        )}
-      </Card>
-
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-        <Card style={{ borderColor: C.blue2, borderWidth: 1.5 }}>
+        <Card tone="blue">
           <Row gap={14}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="qr-code" size={24} color={C.white} />
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="qr-code" size={24} color={C.blue} />
             </View>
             <View style={{ flex: 1 }}>
-              <T w="s" size={17}>امسح رمز الدفع</T>
-              <T size={14} color={C.mut}>من صفحة الدفع في المتجر</T>
+              <T w="s" size={17} color={C.white}>امسح رمز الدفع</T>
+              <T size={14} color={C.onBlue}>من صفحة الدفع في المتجر</T>
             </View>
-            <Ionicons name="chevron-back" size={20} color={C.mut} />
+            <Ionicons name="chevron-back" size={20} color={C.white} />
           </Row>
         </Card>
       </Pressable>
@@ -91,9 +90,9 @@ function Limit({ label, used, max }) {
     <View style={{ gap: 6, marginTop: 4 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T size={14} color={C.mut}>{label}</T>
-        <T w="s" size={15}>{fmt(Math.max(0, max - used))}</T>
+        <T w="b" size={15} color={C.blue}>{fmt(Math.max(0, max - used))}</T>
       </Row>
-      <Meter value={max - used} max={max} />
+      <Meter value={max - used} max={max} track={C.blueSoft} />
     </View>
   );
 }

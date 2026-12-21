@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Screen, Header, T, Row, Card, Button, Meter } from '../../src/ui';
+import { C } from '../../src/theme';
+import { useStore } from '../../src/store';
+import { fmt } from '../../src/format';
+import { outstanding } from '../../src/domain/orders';
+import { LIMITS } from '../../src/domain/plans';
+import { round2 } from '../../src/domain/money';
+
+const FACTORS = [
+  ['document-text', 'سجلك الائتماني', 'من الشركة السعودية للمعلومات الائتمانية (سمة)'],
+  ['wallet', 'دخلك والتزاماتك', 'حتى لا تتجاوز أقساطك قدرتك على السداد'],
+  ['checkmark-done', 'التزامك بالسداد معنا', 'السداد في الموعد يرفع حدك مع الوقت'],
+];
+
+export default function Limit() {
+  const router = useRouter();
+  const { state } = useStore();
+  const [asked, setAsked] = useState(false);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
+  const rows = [
+    ['4 دفعات بلا زيادة', 'سداد عن العميل', LIMITS.short, outstanding(state.orders, 'short')],
+    ['مرابحة 6 و12 شهرًا', 'بيع بربح معلوم', LIMITS.long, outstanding(state.orders, 'long')],
+  ];
+  const totalAvail = round2(rows.reduce((s, r) => s + r[2] - r[3], 0));
+
+  return (
+    <Screen>
+      <Header title="الحد الائتماني" onBack={back}>
+        <T color={C.onBlue} style={{ marginTop: 8 }}>المتاح لك الآن</T>
+        <T w="b" size={34} color={C.white}>{fmt(totalAvail)}</T>
+      </Header>
+
+      {rows.map(([t, sub, max, used]) => (
+        <Card key={t}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View>
+              <T w="s" size={16}>{t}</T>
+              <T size={13} color={C.mut}>{sub}</T>
+            </View>
+            <T w="b" size={18} color={C.ok}>{fmt(round2(max - used))}</T>
+          </Row>
+          <Meter value={max - used} max={max} color={C.ok} track={C.okSoft} />
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T size={13} color={C.mut}>مستخدم {fmt(used)}</T>
+            <T size={13} color={C.mut}>الحد {fmt(max)}</T>
+          </Row>
+        </Card>
+      ))}
+
+      <T w="s" size={17}>كيف يُحدَّد حدّك؟</T>
+      <Card style={{ gap: 12 }}>
+        {FACTORS.map(([icon, t, d]) => (
+          <Row key={t} gap={12} style={{ alignItems: 'flex-start' }}>
+            <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={icon} size={18} color={C.blue} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T w="s">{t}</T>
+              <T size={13} color={C.mut}>{d}</T>
+            </View>
+          </Row>
+        ))}
+      </Card>
+
+      {asked ? (
+        <Row style={{ backgroundColor: C.okSoft, borderRadius: 14, padding: 12 }}>
+          <Ionicons name="checkmark-circle" size={20} color={C.ok} />
+          <T w="s" color={C.ok} style={{ flex: 1 }}>استلمنا طلبك. في النسخة الحقيقية يُراجع بعد تقييم جدارتك الائتمانية.</T>
+        </Row>
+      ) : (
+        <Button title="طلب زيادة الحد" onPress={() => setAsked(true)} />
+      )}
+      <T size={12} color={C.mut} center>الحدود في هذه النسخة ثابتة للتجربة</T>
+    </Screen>
+  );
+}

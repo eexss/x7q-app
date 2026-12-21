@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, T, Row, Card, Button, Tag, Divider, Meter } from '../../src/ui';
+import { Screen, Header, T, Row, Card, Button, Tag, Divider, Meter } from '../../src/ui';
 import { C } from '../../src/theme';
 import { useStore } from '../../src/store';
 import { fmt, dateAr, stampAr, CONTRACT_NAME, STATUS } from '../../src/format';
-import { remaining, instStatus, isDone, STEP_TEXT } from '../../src/domain/orders';
+import { remaining, instStatus, isDone, noteStatus, STEP_TEXT } from '../../src/domain/orders';
 import { PLANS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
 import { confirmWithDevice } from '../../src/auth';
 import { orderTag } from '../../src/components/OrderCard';
-import Back from '../../src/components/Back';
+
+// Colour per installment state: green paid, amber due today, red late, blue upcoming.
+const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
 
 export default function OrderDetail() {
   const { id } = useLocalSearchParams();
@@ -20,19 +22,22 @@ export default function OrderDetail() {
   const [busy, setBusy] = useState(false);
   const [paidMsg, setPaidMsg] = useState('');
   const order = state.orders.find((o) => o.id === id);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/orders'));
 
   if (!order) {
     return (
       <Screen>
-        <Back />
+        <Header title="الطلب" onBack={back} />
         <T center color={C.mut}>لم نجد هذا الطلب</T>
       </Screen>
     );
   }
 
   const left = remaining(order);
+  const paid = round2(order.grand - left);
   const next = order.installments.find((i) => !i.paid);
   const murabaha = order.contract === 'murabaha';
+  const noteOpen = order.note && noteStatus(order) === 'active';
 
   const doPay = async (all) => {
     const amount = all ? left : next.amount;
@@ -46,66 +51,91 @@ export default function OrderDetail() {
 
   return (
     <Screen>
-      <Back />
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>
-          <T w="b" size={24}>{order.merchant}</T>
-          <T size={13} color={C.mut}>طلب {order.id} · {stampAr(order.created)}</T>
-        </View>
-        {orderTag(order, today)}
-      </Row>
+      <Header onBack={back} style={{ gap: 4 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T w="b" size={24} color={C.white} style={{ flex: 1 }}>{order.merchant}</T>
+          {isDone(order) ? <Tag text="مكتمل" tone="white" /> : orderTag(order, today)}
+        </Row>
+        <T size={13} color={C.onBlue}>طلب {order.id} · {stampAr(order.created)}</T>
+        <Row style={{ justifyContent: 'space-between', marginTop: 12 }}>
+          <T color={C.onBlue}>المتبقي</T>
+          <T w="b" size={30} color={C.white}>{fmt(left)}</T>
+        </Row>
+        <Meter value={paid} max={order.grand} color={C.white} track="rgba(255,255,255,0.25)" />
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T size={13} color={C.onBlue}>دفعت {fmt(paid)}</T>
+          <T size={13} color={C.onBlue}>الإجمالي {fmt(order.grand)} · {PLANS[order.planId].label}</T>
+        </Row>
+      </Header>
 
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T color={C.mut}>المتبقي</T>
-          <T w="b" size={26}>{fmt(left)}</T>
+      {!!paidMsg && (
+        <Row style={{ backgroundColor: C.okSoft, borderRadius: 14, padding: 12 }}>
+          <Ionicons name="checkmark-circle" size={20} color={C.ok} />
+          <T w="s" color={C.ok}>{paidMsg}</T>
         </Row>
-        <Meter value={order.grand - left} max={order.grand} />
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T size={13} color={C.mut}>الثمن الإجمالي {fmt(order.grand)}</T>
-          <T size={13} color={C.mut}>{PLANS[order.planId].label}</T>
-        </Row>
-        {!!paidMsg && <Row><Ionicons name="checkmark-circle" size={18} color={C.ok} /><T w="s" color={C.ok}>{paidMsg}</T></Row>}
-        {next && (
-          <View style={{ gap: 8, marginTop: 6 }}>
-            <Button title={`ادفع القسط التالي ${fmt(next.amount)}`} onPress={() => doPay(false)} loading={busy} />
-            {left > next.amount && <Button title={`سداد كامل المتبقي ${fmt(left)}`} kind="secondary" onPress={() => doPay(true)} disabled={busy} />}
-            <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال</T>
-          </View>
-        )}
-      </Card>
+      )}
+      {next && (
+        <View style={{ gap: 8 }}>
+          <Button title={`ادفع القسط التالي ${fmt(next.amount)}`} onPress={() => doPay(false)} loading={busy} />
+          {left > next.amount && <Button title={`سداد كامل المتبقي ${fmt(left)}`} kind="secondary" onPress={() => doPay(true)} disabled={busy} />}
+          <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال</T>
+        </View>
+      )}
 
       <T w="s" size={18}>جدول الأقساط</T>
       <Card style={{ gap: 0, paddingVertical: 6 }}>
         {order.installments.map((inst, i) => {
-          const [label, tone] = STATUS[instStatus(inst, today)];
+          const st = instStatus(inst, today);
+          const [label, tone] = STATUS[st];
           return (
             <View key={i}>
               {i > 0 && <Divider />}
               <Row style={{ justifyContent: 'space-between', paddingVertical: 8 }}>
                 <Row gap={10}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: inst.paid ? C.ok : C.line, alignItems: 'center', justifyContent: 'center' }}>
-                    {inst.paid ? <Ionicons name="checkmark" size={16} color={C.white} /> : <T size={12} w="s" center>{i + 1}</T>}
+                  <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: DOT[st], alignItems: 'center', justifyContent: 'center' }}>
+                    {inst.paid ? <Ionicons name="checkmark" size={16} color={C.white} /> : <T size={12} w="b" color={C.white} center>{i + 1}</T>}
                   </View>
                   <View>
                     <T w="s">{fmt(inst.amount)}</T>
                     <T size={13} color={C.mut}>{inst.paid ? `دُفع ${dateAr(inst.paidAt, false)}` : dateAr(inst.due)}</T>
                   </View>
                 </Row>
-                <Tag text={label} tone={tone} />
+                <Row gap={6}>
+                  {next && inst === next && (
+                    <Pressable onPress={() => router.push({ pathname: '/hardship', params: { order: order.id } })} hitSlop={8}
+                      style={{ backgroundColor: C.warnSoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 }}>
+                      <Row gap={4}><Ionicons name="hand-left" size={13} color={C.warn} /><T w="s" size={13} color={C.warn}>مهلة</T></Row>
+                    </Pressable>
+                  )}
+                  <Tag text={label} tone={tone} />
+                </Row>
               </Row>
             </View>
           );
         })}
       </Card>
 
-      {!isDone(order) && (
-        <Pressable onPress={() => router.push({ pathname: '/help', params: { order: order.id } })}>
-          <Row style={{ justifyContent: 'center', paddingVertical: 6 }}>
-            <Ionicons name="hand-left-outline" size={18} color={C.blue} />
-            <T w="s" color={C.blue}>أواجه صعوبة في السداد</T>
-          </Row>
-        </Pressable>
+      {order.note && (
+        <>
+          <T w="s" size={18}>السند لأمر</T>
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Row gap={10}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: noteOpen ? C.blueSoft : C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={noteOpen ? 'document-lock' : 'document-text'} size={20} color={noteOpen ? C.blue : C.ok} />
+                </View>
+                <View>
+                  <T w="s">سند رقم {order.note.id}</T>
+                  <T size={13} color={C.mut}>عبر منصة نافذ (محاكاة) · {dateAr(order.note.issuedAt)}</T>
+                </View>
+              </Row>
+              <Tag text={noteOpen ? 'ساري' : 'مُلغى بعد السداد'} tone={noteOpen ? 'blue' : 'ok'} />
+            </Row>
+            <Divider />
+            <Line k="قيمة السند" v={fmt(order.note.amount)} />
+            <T size={13} color={C.mut}>قيمة السند تساوي الدين المتبقي بعد الدفعة الأولى، بلا أي زيادة. يُلغى السند تلقائيًا عند سداد آخر قسط.</T>
+          </Card>
+        </>
       )}
 
       <T w="s" size={18}>العقد</T>
@@ -114,20 +144,9 @@ export default function OrderDetail() {
           <T color={C.mut}>نوع العقد</T>
           <Tag text={CONTRACT_NAME[order.contract]} tone="blue" />
         </Row>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T color={C.mut}>ثمن السلع عند التاجر</T>
-          <T w="s">{fmt(order.total)}</T>
-        </Row>
-        {murabaha && (
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T color={C.mut}>ربح Pay leeway (معلوم وثابت)</T>
-            <T w="s">{fmt(round2(order.grand - order.total))}</T>
-          </Row>
-        )}
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T color={C.mut}>غرامة التأخير</T>
-          <T w="s" color={C.ok}>لا يوجد</T>
-        </Row>
+        <Line k="ثمن السلع عند التاجر" v={fmt(order.total)} />
+        {murabaha && <Line k="ربح Pay leeway (معلوم وثابت)" v={fmt(round2(order.grand - order.total))} />}
+        <Line k="غرامة التأخير" v="لا يوجد" good />
         <Divider />
         <T size={14} color={C.mut}>
           {murabaha
@@ -141,19 +160,21 @@ export default function OrderDetail() {
         {order.contractLog.map((x, i) => (
           <Row key={x.step} gap={12} style={{ alignItems: 'flex-start' }}>
             <View style={{ alignItems: 'center', width: 22 }}>
-              <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: C.blue, marginTop: 5 }} />
-              {i < order.contractLog.length - 1 && <View style={{ width: 2, flex: 1, minHeight: 34, backgroundColor: C.blue2 }} />}
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.blue, marginTop: 2, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="checkmark" size={14} color={C.white} />
+              </View>
+              {i < order.contractLog.length - 1 && <View style={{ width: 2, flex: 1, minHeight: 28, backgroundColor: C.blueSoft }} />}
             </View>
             <View style={{ flex: 1, paddingBottom: 12 }}>
-              <T w="s">{STEP_TEXT[x.step].t}</T>
+              <T w="s">{STEP_TEXT[x.step]?.t || x.step}</T>
               <T size={13} color={C.mut}>{stampAr(x.at)}</T>
             </View>
           </Row>
         ))}
         {order.hardship?.map((h, i) => (
-          <Row key={'h' + i} gap={12}>
+          <Row key={'h' + i} gap={10} style={{ backgroundColor: C.warnSoft, borderRadius: 12, padding: 10, marginTop: 6 }}>
             <Ionicons name="hand-left" size={18} color={C.warn} />
-            <T size={14} color={C.warn} style={{ flex: 1 }}>مهلة {h.months} {h.months === 1 ? 'شهر' : 'أشهر'} بلا زيادة · {dateAr(h.at)}</T>
+            <T size={14} color={C.warn} style={{ flex: 1 }}>مهلة شهر بلا زيادة · {dateAr(h.at)}{h.reason ? ` · ${h.reason}` : ''}</T>
           </Row>
         ))}
       </Card>
@@ -163,10 +184,19 @@ export default function OrderDetail() {
         {order.items.map(([name, price, qty], i) => (
           <Row key={i} style={{ justifyContent: 'space-between' }}>
             <T>{name} × {qty}</T>
-            <T w="s">{fmt(price * qty)}</T>
+            <T w="s">{fmt(round2(price * qty))}</T>
           </Row>
         ))}
       </Card>
     </Screen>
+  );
+}
+
+function Line({ k, v, good }) {
+  return (
+    <Row style={{ justifyContent: 'space-between' }}>
+      <T color={C.mut}>{k}</T>
+      <T w="s" color={good ? C.ok : C.ink}>{v}</T>
+    </Row>
   );
 }

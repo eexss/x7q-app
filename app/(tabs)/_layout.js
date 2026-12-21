@@ -28,26 +28,26 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: C.blue,
         tabBarInactiveTintColor: C.mut,
-        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line, height: 86, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: C.white, borderTopWidth: 0, height: 86, paddingTop: 6, shadowColor: '#3B3320', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 }, elevation: 8 },
         tabBarLabelStyle: { fontFamily: F.m, fontSize: 11 },
         sceneStyle: { backgroundColor: C.ground },
       }}
     >
       <Tabs.Screen name="account" options={{ title: 'حسابي', tabBarIcon: icon('person-circle') }} />
-      <Tabs.Screen name="help" options={{ title: 'أنا متعثّر', tabBarIcon: icon('hand-left') }} />
+      <Tabs.Screen name="orders" options={{ title: 'أقساطي', tabBarIcon: icon('calendar') }} />
       <Tabs.Screen
         name="scanbtn"
         options={{
           title: 'امسح',
           tabBarIcon: () => (
-            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginTop: -18, borderWidth: 4, borderColor: C.card }}>
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginTop: -18, borderWidth: 4, borderColor: C.white }}>
               <Ionicons name="qr-code" size={24} color={C.white} />
             </View>
           ),
         }}
         listeners={{ tabPress: (e) => { e.preventDefault(); router.push('/scan'); } }}
       />
-      <Tabs.Screen name="orders" options={{ title: 'أقساطي', tabBarIcon: icon('calendar') }} />
+ <Tabs.Screen name="shop" options={{ title: 'تسوّق', tabBarIcon: icon('storefront') }} />
       <Tabs.Screen name="home" options={{ title: 'الرئيسية', tabBarIcon: icon('home') }} />
     </Tabs>
   );

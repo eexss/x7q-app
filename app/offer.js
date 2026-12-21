@@ -3,18 +3,18 @@ import { View, Pressable, Animated } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Screen, T, Row, Card, Button, Divider, Tag } from '../src/ui';
+import { Screen, Header, T, Row, Card, Button, Divider, Choice } from '../src/ui';
 import { C } from '../src/theme';
 import { useStore } from '../src/store';
 import { fmt, dateAr, CONTRACT_NAME } from '../src/format';
 import { parseOrderQR } from '../src/domain/qr';
 import { PLANS, buildSchedule } from '../src/domain/plans';
-import { checkEligibility, STEP_TEXT } from '../src/domain/orders';
+import { checkEligibility, STEP_TEXT, MURABAHA_STEPS, P4_STEPS } from '../src/domain/orders';
 import { round2 } from '../src/domain/money';
 import { confirmWithDevice } from '../src/auth';
-import Back from '../src/components/Back';
 
-const STEPS = { murabaha: ['promise', 'purchase', 'possession', 'sale', 'shipping'], payment_on_behalf: ['request', 'paid_merchant'] };
+const STEPS = { murabaha: MURABAHA_STEPS, payment_on_behalf: P4_STEPS };
+const STEP_ICON = { promise: 'hand-right', purchase: 'cart', possession: 'cube', sale: 'swap-horizontal', note: 'document-lock', shipping: 'car', request: 'hand-right', paid_merchant: 'card' };
 
 export default function Offer() {
   const { q } = useLocalSearchParams();
@@ -26,14 +26,16 @@ export default function Offer() {
   const [phase, setPhase] = useState('choose'); // choose | running | done
   const [doneSteps, setDoneSteps] = useState(0);
   const [orderId, setOrderId] = useState(null);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   if (!parsed.ok) {
     return (
       <Screen>
-        <Back />
-        <Card style={{ backgroundColor: C.badSoft, borderColor: '#F2C2BC' }}>
-          <T w="s" color={C.bad}>{parsed.error}</T>
-        </Card>
+        <Header title="رمز غير صالح" onBack={back} />
+        <Row style={{ backgroundColor: C.badSoft, borderRadius: 14, padding: 14 }}>
+          <Ionicons name="alert-circle" size={22} color={C.bad} />
+          <T w="s" color={C.bad} style={{ flex: 1 }}>{parsed.error}</T>
+        </Row>
         <Button title="امسح مرة أخرى" onPress={() => router.replace('/scan')} />
       </Screen>
     );
@@ -43,6 +45,7 @@ export default function Offer() {
   const plan = PLANS[planId];
   const elig = (id) => checkEligibility(state.orders, total, id);
   const { grand, installments } = buildSchedule(total, planId, today);
+  const owed = round2(grand - installments[0].amount);
   const steps = STEPS[plan.contract];
   const canBuy = elig(planId).ok && agree && phase === 'choose';
 
@@ -51,7 +54,7 @@ export default function Offer() {
     setPhase('running');
     const stamps = [];
     for (let i = 0; i < steps.length; i++) {
-      await new Promise((r) => setTimeout(r, 650));
+      await new Promise((r) => setTimeout(r, 600));
       stamps.push(stamp());
       setDoneSteps(i + 1);
       Haptics.selectionAsync().catch(() => {});
@@ -64,24 +67,21 @@ export default function Offer() {
 
   return (
     <Screen>
-      {phase === 'choose' && <Back />}
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T w="b" size={20}>{merchant}</T>
-          <Tag text="متجر شريك" tone="blue" />
-        </Row>
+      <Header onBack={phase === 'choose' ? back : undefined} style={{ gap: 4 }}>
+        <T size={14} color={C.onBlue}>الشراء من</T>
+        <T w="b" size={24} color={C.white}>{merchant}</T>
         {items.map(([name, price, qty], i) => (
           <Row key={i} style={{ justifyContent: 'space-between' }}>
-            <T>{name} × {qty}</T>
-            <T w="s">{fmt(round2(price * qty))}</T>
+            <T color={C.onBlue}>{name} × {qty}</T>
+            <T w="s" color={C.white}>{fmt(round2(price * qty))}</T>
           </Row>
         ))}
-        <Divider />
+        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.25)', marginVertical: 6 }} />
         <Row style={{ justifyContent: 'space-between' }}>
-          <T w="s">الإجمالي عند التاجر</T>
-          <T w="b" size={20}>{fmt(total)}</T>
+          <T w="s" color={C.white}>الإجمالي عند التاجر</T>
+          <T w="b" size={22} color={C.white}>{fmt(total)}</T>
         </Row>
-      </Card>
+      </Header>
 
       {phase === 'choose' && (
         <>
@@ -89,24 +89,29 @@ export default function Offer() {
           {Object.values(PLANS).map((p) => {
             const e = elig(p.id);
             const sch = buildSchedule(total, p.id, today);
-            const on = p.id === planId;
             return (
-              <Pressable key={p.id} disabled={!e.ok} onPress={() => { setPlanId(p.id); setAgree(false); }}
-                style={{ backgroundColor: C.card, borderRadius: 16, padding: 14, borderWidth: 2, borderColor: on ? C.blue : '#DDD8CB', opacity: e.ok ? 1 : 0.5, gap: 4 }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <View style={{ flex: 1 }}>
-                    <T w="s" size={17}>{p.label}</T>
-                    <T size={13} color={C.mut}>{CONTRACT_NAME[p.contract]} · {p.sub}</T>
-                  </View>
-                  <View>
-                    <T w="b" size={18} color={C.blue}>{fmt(sch.installments[1].amount)}</T>
-                    <T size={12} color={C.mut}>شهريًا</T>
-                  </View>
-                </Row>
-                {e.ok
-                  ? <T size={13} color={C.mut}>الثمن الإجمالي {fmt(sch.grand)}</T>
-                  : <T size={13} color={C.bad}>يتجاوز المتاح لك ({fmt(e.available)})</T>}
-              </Pressable>
+              <Choice key={p.id} on={p.id === planId} disabled={!e.ok} onPress={() => { setPlanId(p.id); setAgree(false); }}>
+                {(on) => (
+                  <>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Row gap={8} style={{ flex: 1 }}>
+                        <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.white : C.blue} />
+                        <View style={{ flex: 1 }}>
+                          <T w="s" size={17} color={on ? C.white : C.ink}>{p.label}</T>
+                          <T size={13} color={on ? C.onBlue : C.mut}>{CONTRACT_NAME[p.contract]} · {p.sub}</T>
+                        </View>
+                      </Row>
+                      <View>
+                        <T w="b" size={18} color={on ? C.white : C.blue}>{fmt(sch.installments[1].amount)}</T>
+                        <T size={12} color={on ? C.onBlue : C.mut}>شهريًا</T>
+                      </View>
+                    </Row>
+                    {e.ok
+                      ? <T size={13} color={on ? C.onBlue : C.mut}>الثمن الإجمالي {fmt(sch.grand)}</T>
+                      : <T size={13} color={C.bad}>يتجاوز المتاح لك ({fmt(e.available)})</T>}
+                  </>
+                )}
+              </Choice>
             );
           })}
 
@@ -114,11 +119,11 @@ export default function Offer() {
           <Card>
             {steps.map((k, i) => (
               <Row key={k} gap={10} style={{ alignItems: 'flex-start' }}>
-                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
-                  <T w="b" size={12} color={C.blue} center>{i + 1}</T>
+                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: k === 'note' ? C.warnSoft : C.blueSoft, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+                  <Ionicons name={STEP_ICON[k]} size={16} color={k === 'note' ? C.warn : C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <T w="s">{STEP_TEXT[k].t}</T>
+                  <T w="s">{i + 1}. {STEP_TEXT[k].t}</T>
                   <T size={13} color={C.mut}>{STEP_TEXT[k].d}</T>
                 </View>
               </Row>
@@ -129,21 +134,23 @@ export default function Offer() {
             <T w="s" size={16}>ملخص العقد</T>
             <Line k="نوع العقد" v={CONTRACT_NAME[plan.contract]} />
             {plan.contract === 'murabaha' && <Line k="ربح Pay leeway (ثابت)" v={fmt(round2(grand - total))} />}
-            <Line k="الثمن الإجمالي" v={fmt(grand)} />
+            <Line k="الثمن الإجمالي" v={fmt(grand)} strong />
             <Line k="تدفع اليوم" v={fmt(installments[0].amount)} />
             <Line k={`ثم ${installments.length - 1} أقساط شهرية`} v={`من ${dateAr(installments[1].due, false)}`} />
-            <Line k="غرامة التأخير" v="لا يوجد" good />
+            <Divider />
+            <Line k="سند لأمر عبر نافذ" v={fmt(owed)} icon="document-lock" color={C.warn} />
+            <Line k="غرامة التأخير" v="لا يوجد" icon="shield-checkmark" color={C.ok} />
           </Card>
 
           <Pressable onPress={() => setAgree(!agree)} hitSlop={8}>
-            <Row gap={10}>
+            <Row gap={10} style={{ alignItems: 'flex-start' }}>
               <Ionicons name={agree ? 'checkbox' : 'square-outline'} size={26} color={C.blue} />
-              <T style={{ flex: 1 }}>قرأت خطوات العقد وأوافق عليها</T>
+              <T style={{ flex: 1 }}>قرأت خطوات العقد وأوافق عليها، وأوافق على توقيع سند لأمر بمبلغ {fmt(owed)}</T>
             </Row>
           </Pressable>
 
           <Button title={`وافق وادفع ${fmt(installments[0].amount)}`} onPress={approve} disabled={!canBuy} />
-          <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال</T>
+          <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال ولا يُصدر سند حقيقي</T>
         </>
       )}
 
@@ -160,18 +167,21 @@ export default function Offer() {
       {phase === 'done' && (
         <>
           <Button title="عرض أقساطي لهذا الشراء" onPress={() => router.replace(`/order/${orderId}`)} />
-          <Button title="العودة للرئيسية" kind="ghost" onPress={() => router.replace('/home')} />
+          <Button title="العودة للرئيسية" kind="secondary" onPress={() => router.replace('/home')} />
         </>
       )}
     </Screen>
   );
 }
 
-function Line({ k, v, good }) {
+function Line({ k, v, strong, icon, color }) {
   return (
     <Row style={{ justifyContent: 'space-between' }}>
-      <T color={C.mut}>{k}</T>
-      <T w="s" color={good ? C.ok : C.ink}>{v}</T>
+      <Row gap={6}>
+        {icon && <Ionicons name={icon} size={16} color={color} />}
+        <T color={color || C.mut}>{k}</T>
+      </Row>
+      <T w={strong ? 'b' : 's'} color={color || C.ink}>{v}</T>
     </Row>
   );
 }

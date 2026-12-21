@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addMonths } from '../src/domain/dates.js';
 import { PLANS, LIMITS, buildSchedule } from '../src/domain/plans.js';
-import { createOrder, outstanding, checkEligibility, payNext, payAll, applyHardship, instStatus } from '../src/domain/orders.js';
+import { createOrder, outstanding, checkEligibility, payNext, payAll, applyHardship, instStatus, remaining, noteStatus, GRACE_MONTHS, autoPayDue } from '../src/domain/orders.js';
 import { parseOrderQR, encodeOrderQR } from '../src/domain/qr.js';
 
 const sum = (a) => Math.round(a.reduce((s, x) => s + x.amount, 0) * 100) / 100;
@@ -42,12 +42,23 @@ test('month-end dates clamp', () => {
   assert.deepEqual(s.installments.map((i) => i.due), ['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30']);
 });
 
-test('murabaha order logs five contract steps, p4 logs two', () => {
+test('contract steps include signing the promissory note', () => {
   const m = createOrder({ merchant: 'متجر', items: [['جهاز', 1310, 1]], total: 1310, planId: 'p6', now: '2026-12-21' });
-  assert.deepEqual(m.contractLog.map((x) => x.step), ['promise', 'purchase', 'possession', 'sale', 'shipping']);
+  assert.deepEqual(m.contractLog.map((x) => x.step), ['promise', 'purchase', 'possession', 'sale', 'note', 'shipping']);
   const q = createOrder({ merchant: 'متجر', items: [['حقيبة', 400, 1]], total: 400, planId: 'p4', now: '2026-12-21' });
-  assert.deepEqual(q.contractLog.map((x) => x.step), ['request', 'paid_merchant']);
+  assert.deepEqual(q.contractLog.map((x) => x.step), ['request', 'paid_merchant', 'note']);
   assert.ok(m.id && m.id !== q.id);
+});
+
+test('promissory note equals the debt only, and closes when fully paid', () => {
+  const o = createOrder({ merchant: 'م', items: [['x', 1310, 1]], total: 1310, planId: 'p6', now: '2026-12-21' });
+  assert.equal(o.note.amount, remaining(o));          // what is owed after the first payment, nothing more
+  assert.equal(o.note.amount, 1157.17);
+  assert.match(o.note.id, /^N/);
+  assert.equal(noteStatus(o), 'active');
+  assert.equal(noteStatus(payNext(o, '2027-01-21')), 'active');
+  assert.equal(noteStatus(payAll(o, '2027-01-21')), 'closed');
+  assert.equal(applyHardship(o, '2027-01-01').note.amount, o.note.amount);
 });
 
 test('eligibility uses outstanding against the right limit', () => {
@@ -73,16 +84,16 @@ test('payNext pays only the first unpaid; payAll pays the rest', () => {
   assert.equal(outstanding([b], 'short'), 0);
 });
 
-test('hardship moves unpaid dates only and never changes amounts', () => {
+test('hardship grace is one month, moves unpaid dates only and never changes amounts', () => {
+  assert.equal(GRACE_MONTHS, 1);
   const o = payNext(createOrder({ merchant: 'م', items: [['x', 1310, 1]], total: 1310, planId: 'p6', now: '2026-12-21' }), '2027-01-20');
-  const h = applyHardship(o, 2, '2027-02-01');
+  const h = applyHardship(o, '2027-02-01', 'ظرف صحي');
   assert.equal(h.grand, o.grand);
   assert.equal(sum(h.installments), sum(o.installments));
   assert.deepEqual(h.installments.slice(0, 2), o.installments.slice(0, 2));
-  assert.equal(h.installments[2].due, addMonths(o.installments[2].due, 2));
+  assert.equal(h.installments[2].due, addMonths(o.installments[2].due, 1));
   assert.equal(h.installments.every((x, i) => x.amount === o.installments[i].amount), true);
-  assert.equal(h.hardship.length, 1);
-  assert.throws(() => applyHardship(o, 4, '2027-02-01'));
+  assert.deepEqual(h.hardship, [{ at: '2027-02-01', months: 1, reason: 'ظرف صحي' }]);
 });
 
 test('installment status', () => {
@@ -104,4 +115,13 @@ test('QR parsing rejects junk and accepts PLW1', () => {
   assert.equal(r.merchant, 'تقنية بلس');
   assert.equal(r.total, 890);
   assert.equal(r.items.length, 2);
+});
+
+test('auto-pay pays what is due or late, never what is upcoming', () => {
+  const o = createOrder({ merchant: 'م', items: [['x', 400, 1]], total: 400, planId: 'p4', now: '2026-12-21' });
+  assert.equal(autoPayDue(o, '2027-01-20'), o, 'nothing due yet: same order back');
+  const a = autoPayDue(o, '2027-02-21');
+  assert.deepEqual(a.installments.map((i) => i.paid), [true, true, true, false]);
+  assert.deepEqual(a.installments.slice(1, 3).map((i) => [i.paidAt, i.auto]), [['2027-01-21', true], ['2027-02-21', true]]);
+  assert.equal(a.installments[0].auto, undefined, 'the checkout payment is not marked automatic');
 });

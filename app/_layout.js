@@ -19,7 +19,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ground } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
@@ -28,6 +28,8 @@ export default function RootLayout() {
           <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="offer" />
           <Stack.Screen name="order/[id]" />
+          <Stack.Screen name="hardship" />
+          <Stack.Screen name="store/[id]" />
         </Stack>
       </StoreProvider>
     </SafeAreaProvider>
