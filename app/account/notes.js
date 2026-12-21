@@ -77,7 +77,7 @@ export default function Notes() {
 
 function Box({ label, value }) {
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
+    <View style={{ flex: 1, backgroundColor: C.heroBox, borderRadius: 14, padding: 10 }}>
       <T size={12} color={C.onBlue}>{label}</T>
       <T w="b" size={15} color={C.white}>{value}</T>
     </View>

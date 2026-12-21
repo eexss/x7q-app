@@ -25,11 +25,11 @@ export default function Charity() {
     <Screen>
       <Header title="صدقة مع كل قسط" sub="قرّب قسطك، ويذهب الفرق صدقة" onBack={back}>
         <Row gap={8} style={{ marginTop: 12 }}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
+          <View style={{ flex: 1, backgroundColor: C.heroBox, borderRadius: 14, padding: 10 }}>
             <T size={12} color={C.onBlue}>تصدّقت حتى الآن</T>
             <T w="b" size={20} color={C.white}>{fmt(c.total || 0)}</T>
           </View>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
+          <View style={{ flex: 1, backgroundColor: C.heroBox, borderRadius: 14, padding: 10 }}>
             <T size={12} color={C.onBlue}>عدد الصدقات</T>
             <T w="b" size={20} color={C.white}>{c.count || 0}</T>
           </View>
