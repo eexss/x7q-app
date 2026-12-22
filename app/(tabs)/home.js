@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Pressable, ScrollView, Animated } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
 import { C, isDark, tint, soft } from '../../src/theme';
@@ -23,6 +23,10 @@ import { limitTone, dueWithin, payTone } from '../../src/domain/features';
 export default function Home() {
   const router = useRouter();
   const { state, today, risk, limits, trust } = useStore();
+  // Counts how often Home lost focus; the cards close when it changes.
+  const [leftHome, setLeftHome] = useState(0);
+  // Bumped when Home is left and again when it comes back, so the carousel also finds its place after being hidden.
+  useFocusEffect(useCallback(() => { setLeftHome((n) => n + 1); return () => setLeftHome((n) => n + 1); }, []));
   const orders = state.orders;
   const active = orders.filter((o) => !isDone(o));
   const upcoming = active
@@ -46,7 +50,7 @@ export default function Home() {
         <Mark size={34} />
       </Row>
       {next ? (
-        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} orders={state.orders} today={today} onPay={() => router.push('/pay')} onOpen={(id) => router.push(`/order/${id}`)} />
+        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} orders={state.orders} today={today} reset={leftHome} onOpen={(id) => router.push(`/order/${id}`)} />
       ) : (
         <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
           <T color={C.onBlue} size={14}>القسط القادم</T>
@@ -182,7 +186,7 @@ function BriefDetails({ order, today, onOpen }) {
     </Row>
   );
   return (
-    <View style={{ gap: 10, paddingTop: 12 }}>
+    <View style={{ gap: 10 }}>
       <Row gap={14}>
         <MiniRing value={paid} max={order.grand} label="مدفوع" color={toneColor(payTone(paid, order.grand))} />
         <View style={{ flex: 1, gap: 4 }}>
@@ -202,7 +206,7 @@ function BriefDetails({ order, today, onOpen }) {
 // One panel under the pill that opens, closes and switches between "details" and "pay" smoothly.
 // Its height glides to whatever the shown content measures, so switching never collapses one panel
 // while opening another (that was the jump), and it never snaps to zero before the new content is measured.
-function Expand({ open, which, render }) {
+function Expand({ open, which, render, onShown }) {
   const [shown, setShown] = useState(open ? which : null);
   const [h, setH] = useState(0);
   const height = useRef(new Animated.Value(0)).current;
@@ -221,6 +225,7 @@ function Expand({ open, which, render }) {
     }
   }, [open, which]);
 
+  useEffect(() => { onShown?.(shown != null); }, [shown]);
   useEffect(() => {
     if (open && h > 0) Animated.timing(height, { toValue: h, duration: 240, useNativeDriver: false }).start();
   }, [h, open]);
@@ -270,7 +275,7 @@ function InlinePay({ x }) {
     router.push(`/order/${x.orderId}?paid=${x.amount}`);
   };
   return (
-    <View style={{ gap: 12, paddingTop: 12 }}>
+    <View style={{ gap: 12 }}>
       <T w="s" size={13} color={C.onBlue}>اختر البطاقة</T>
       <View style={{ flexDirection: ROWDIR(), flexWrap: 'wrap', gap: 8 }}>
         {cards.map((c) => {
@@ -298,58 +303,84 @@ function InlinePay({ x }) {
   );
 }
 
-// One coming installment as a card. "Purchase details" and "Pay now" each open inside the card;
-// moving to another card closes it and the pill slides back to "Pay now".
-function UpcomingCard({ x, items, order, today, active, onOpen }) {
-  const [mode, setMode] = useState('pay');
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (!active) { setOpen(false); setMode('pay'); } }, [active]);
-  const choose = (m) => {
-    if (m === mode && open) { setOpen(false); if (m === 'details') setMode('pay'); return; }
-    setMode(m); setOpen(true);
-  };
+// One coming installment as a card: the amount, date and the two-choice pill.
+// Its panel is drawn under the carousel (see below), so opening it never changes the carousel's own height.
+function UpcomingCard({ x, items, choice, joined, onChoose }) {
   return (
-    <Card tone="blue" style={{ gap: 2, borderRadius: 26, padding: 22, marginHorizontal: 0 }}>
+    <Card tone="blue" style={[{ gap: 2, borderRadius: 26, borderBottomLeftRadius: joined ? 0 : 26, borderBottomRightRadius: joined ? 0 : 26, padding: 22, marginHorizontal: 0 }, joined && { shadowOpacity: 0, elevation: 0 }]}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T color={C.onBlue} size={14}>{x.isNext && x === items[0] ? 'القسط القادم' : `الدفعة ${x.k + 1} من ${x.n}`}</T>
         <T color={C.onBlue} size={13}>{items.indexOf(x) + 1} / {items.length}</T>
       </Row>
       <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
       <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
-      <PillPair style={{ marginTop: 14 }} value={mode} onChange={choose}
+      <PillPair style={{ marginTop: 14 }} value={choice.mode} onChange={onChoose}
         options={[['details', 'تفاصيل الطلب'], ['pay', 'ادفع الآن']]} />
-      <Expand open={open && !!order} which={mode}
-        render={(m) => (m === 'details'
-          ? <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />
-          : <InlinePay x={x} />)} />
     </Card>
   );
 }
 
+const keyOf = (x) => `${x.orderId}-${x.k}`;
+
 // The coming installments, one card each, swiped sideways. Arabic starts from the right, English from the left.
-function UpcomingCarousel({ items, orders, today, onPay, onOpen }) {
+// Each card keeps its choice while you swipe; only the card on screen shows its panel, which folds and unfolds
+// smoothly under it. Leaving Home closes them all.
+function UpcomingCarousel({ items, orders, today, reset, onOpen }) {
   const [w, setW] = useState(0);
   const [page, setPage] = useState(0);
+  const [choices, setChoices] = useState({});
+  const [panelShown, setPanelShown] = useState(false);
   const ref = useRef(null);
   const ar = !isEn();
   const pages = ar ? [...items].reverse() : items; // in Arabic the first card sits at the far right
   const toIndex = (x) => { const k = Math.round(x / Math.max(w, 1)); return ar ? pages.length - 1 - k : k; };
   const start = () => { if (ar && w) ref.current?.scrollTo({ x: w * (pages.length - 1), animated: false }); };
   useEffect(start, [w, pages.length, ar]);
+  // Back on Home after another page: everything closed, and the carousel shows the first card again.
+  useEffect(() => { setChoices({}); setPage(0); start(); }, [reset]);
+
+  const get = (x) => choices[keyOf(x)] || { mode: 'pay', open: false };
+  const choose = (x, m) => {
+    const c = get(x);
+    const next = m === c.mode && c.open ? { mode: 'pay', open: false } : { mode: m, open: true };
+    setChoices((all) => ({ ...all, [keyOf(x)]: next }));
+  };
+  const cur = items[page];
+  const curChoice = cur ? get(cur) : { mode: 'pay', open: false };
+  const curOrder = cur && orders.find((o) => o.id === cur.orderId);
+  const byKey = Object.fromEntries(items.map((x) => [keyOf(x), x]));
 
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: 10 }}>
-      {w > 0 && (
-        <ScrollView ref={ref} horizontal pagingEnabled contentContainerStyle={{ alignItems: 'flex-start' }} showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
-          onContentSizeChange={start}
-          onScroll={(e) => { const k = toIndex(e.nativeEvent.contentOffset.x); setPage((p) => (p === k ? p : k)); }}>
-          {pages.map((x) => (
-            <View key={`${x.orderId}-${x.k}`} style={{ width: w }}>
-              <UpcomingCard x={x} items={items} order={orders.find((o) => o.id === x.orderId)} today={today} active={items.indexOf(x) === page} onOpen={onOpen} />
-            </View>
-          ))}
-        </ScrollView>
-      )}
+      <View>
+        {w > 0 && (
+          <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
+            onContentSizeChange={start}
+            onScroll={(e) => { const k = toIndex(e.nativeEvent.contentOffset.x); setPage((p) => (p === k ? p : k)); }}>
+            {pages.map((x) => (
+              <View key={keyOf(x)} style={{ width: w }}>
+                <UpcomingCard x={x} items={items} choice={get(x)} joined={panelShown && x === cur} onChoose={(m) => choose(x, m)} />
+              </View>
+            ))}
+          </ScrollView>
+        )}
+        <View style={{ marginTop: -2 }}>
+        <Expand open={curChoice.open && !!curOrder} which={cur ? `${keyOf(cur)}|${curChoice.mode}` : ''} onShown={setPanelShown}
+          render={(which) => {
+            const [k, mode] = which.split('|');
+            const x = byKey[k];
+            const order = x && orders.find((o) => o.id === x.orderId);
+            if (!x || !order) return null;
+            return (
+              <Card tone="blue" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0, borderRadius: 26, paddingTop: 0, paddingHorizontal: 22, paddingBottom: 22, gap: 0, shadowOpacity: 0, elevation: 0 }}>
+                {mode === 'details'
+                  ? <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />
+                  : <InlinePay x={x} />}
+              </Card>
+            );
+          }} />
+        </View>
+      </View>
       {items.length > 1 && (
         <Row gap={6} style={{ justifyContent: 'center' }}>
           {items.slice(0, 12).map((_, i) => (
