@@ -133,6 +133,24 @@ export default function Home() {
   );
 }
 
+// Two actions in one rounded track, like the segmented control: the main one is the raised white pill.
+function PillPair({ main, other, style }) {
+  const track = isDark() ? C.ground : C.segTrack;
+  return (
+    <Row gap={4} style={[{ backgroundColor: track, borderRadius: 28, padding: 4 }, style]}>
+      <Pressable onPress={main[1]} accessibilityRole="button"
+        style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: C.segPill, opacity: pressed ? 0.85 : 1,
+          shadowColor: '#0B1633', shadowOpacity: isDark() ? 0 : 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 })}>
+        <T w="b" size={16} color={C.ink}>{main[0]}</T>
+      </Pressable>
+      <Pressable onPress={other[1]} accessibilityRole="button"
+        style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <T w="s" size={16} color={C.mut}>{other[0]}</T>
+      </Pressable>
+    </Row>
+  );
+}
+
 // The coming installments, one card each, swiped sideways. Arabic starts from the right, English from the left.
 function UpcomingCarousel({ items, onPay, onOpen }) {
   const [w, setW] = useState(0);
@@ -159,10 +177,8 @@ function UpcomingCarousel({ items, onPay, onOpen }) {
                 </Row>
                 <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
                 <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
-                <Row gap={10} style={{ marginTop: 14 }}>
-                  <Button title="ادفع الآن" kind="primary" style={{ flex: 1 }} onPress={onPay} />
-                  <Button title="تفاصيل الطلب" kind="secondary" style={{ flex: 1 }} onPress={() => onOpen(x.orderId)} />
-                </Row>
+                <PillPair style={{ marginTop: 14 }}
+                  main={['ادفع الآن', onPay]} other={['تفاصيل الطلب', () => onOpen(x.orderId)]} />
               </Card>
             </View>
           ))}
