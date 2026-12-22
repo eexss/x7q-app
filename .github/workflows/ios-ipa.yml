@@ -9,7 +9,8 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-latest
+    # Apple-chip Macs on GitHub are often short of capacity; the Intel Mac pool usually starts at once.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
