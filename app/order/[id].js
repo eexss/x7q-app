@@ -13,17 +13,18 @@ import { confirmWithDevice } from '../../src/auth';
 import { orderTag } from '../../src/components/OrderCard';
 import { MiniRing } from '../../src/components/Charts';
 import { toneColor } from '../../src/theme';
-import { payTone } from '../../src/domain/features';
+import { payTone, EARLY_DAYS } from '../../src/domain/features';
 
 // Colour per installment state: green paid, amber due today, red late, blue upcoming.
 const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
 
 export default function OrderDetail() {
-  const { id } = useLocalSearchParams();
+  const { id, paid: justPaid } = useLocalSearchParams();
   const router = useRouter();
   const { state, today, pay } = useStore();
   const [busy, setBusy] = useState(false);
-  const [paidMsg, setPaidMsg] = useState('');
+  // Arriving from a payment on Home: show that it went through.
+  const [paidMsg, setPaidMsg] = useState(justPaid ? `تم سداد ${fmt(Number(justPaid))} (دفع تجريبي)` : '');
   const order = state.orders.find((o) => o.id === id);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/orders'));
 
@@ -39,6 +40,10 @@ export default function OrderDetail() {
   const left = remaining(order);
   const paid = round2(order.grand - left);
   const next = order.installments.find((i) => !i.paid);
+  // The installment just paid, if it was paid early enough to count twice on the trust ladder.
+  const lastPaid = [...order.installments].reverse().find((i) => i.paid);
+  const earlyNote = lastPaid && lastPaid.paidAt && Math.round((Date.parse(lastPaid.due) - Date.parse(String(lastPaid.paidAt).slice(0, 10))) / 864e5) >= EARLY_DAYS
+    ? 'دفعت مبكرًا: يُحسب هذا القسط مرتين في سلّم الثقة' : '';
   const murabaha = order.contract === 'murabaha';
   const noteOpen = order.note && noteStatus(order) === 'active';
 
@@ -75,10 +80,14 @@ export default function OrderDetail() {
       </Header>
 
       {!!paidMsg && (
-        <Row style={{ backgroundColor: C.okSoft, borderRadius: 14, padding: 12 }}>
-          <Ionicons name="checkmark-circle" size={20} color={C.ok} />
-          <T w="s" color={C.ok}>{paidMsg}</T>
-        </Row>
+        <View style={{ backgroundColor: C.okSoft, borderRadius: 16, padding: 14, gap: 6 }}>
+          <Row>
+            <Ionicons name="checkmark-circle" size={22} color={C.ok} />
+            <T w="b" color={C.ok} style={{ flex: 1 }}>{paidMsg}</T>
+          </Row>
+          <T size={14} color={C.ok}>{left > 0 ? `المتبقي على هذا الطلب ${fmt(left)}` : 'اكتمل سداد هذا الطلب'}</T>
+          {justPaid && earlyNote ? <T size={13} color={C.ok}>{earlyNote}</T> : null}
+        </View>
       )}
       {next && (
         <View style={{ gap: 8 }}>

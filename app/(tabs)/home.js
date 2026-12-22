@@ -16,6 +16,7 @@ import RiskBanner from '../../src/components/RiskBanner';
 import { RankBadge } from '../../src/components/Rank';
 import { ROWDIR, CHEV, isEn } from '../../src/i18n';
 import { MiniRing } from '../../src/components/Charts';
+import { confirmWithDevice } from '../../src/auth';
 import { toneColor } from '../../src/theme';
 import { limitTone, dueWithin, payTone } from '../../src/domain/features';
 
@@ -170,8 +171,6 @@ function PillPair({ value, onChange, options, style }) {
 
 // A short summary of the purchase, shown inside the card when "Purchase details" is chosen.
 function BriefDetails({ order, today, onOpen }) {
-  const fade = useRef(new Animated.Value(0)).current;
-  useEffect(() => { Animated.timing(fade, { toValue: 1, duration: 260, useNativeDriver: false }).start(); }, []);
   const left = remaining(order);
   const paid = round2(order.grand - left);
   const leftCount = order.installments.filter((i) => !i.paid).length;
@@ -183,7 +182,7 @@ function BriefDetails({ order, today, onOpen }) {
     </Row>
   );
   return (
-    <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }], gap: 10, marginTop: 12 }}>
+    <View style={{ gap: 10, paddingTop: 12 }}>
       <Row gap={14}>
         <MiniRing value={paid} max={order.grand} label="مدفوع" color={toneColor(payTone(paid, order.grand))} />
         <View style={{ flex: 1, gap: 4 }}>
@@ -196,18 +195,94 @@ function BriefDetails({ order, today, onOpen }) {
       <Pressable onPress={onOpen} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
         <T w="s" size={14} color={C.blue}>كل تفاصيل الطلب</T>
       </Pressable>
+    </View>
+  );
+}
+
+// Opens and closes its content smoothly by animating the height to what the content measures.
+function Collapse({ open, children }) {
+  const [h, setH] = useState(0);
+  const [shown, setShown] = useState(open);
+  const v = useRef(new Animated.Value(open ? 1 : 0)).current;
+  useEffect(() => {
+    if (open) setShown(true);
+    Animated.timing(v, { toValue: open ? 1 : 0, duration: 260, useNativeDriver: false }).start(({ finished }) => { if (finished && !open) setShown(false); });
+  }, [open]);
+  if (!shown) return null;
+  return (
+    <Animated.View style={{ height: v.interpolate({ inputRange: [0, 1], outputRange: [0, h] }), opacity: v, overflow: 'hidden' }}>
+      <View onLayout={(e) => setH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>{children}</View>
     </Animated.View>
   );
 }
 
-// One coming installment as a card; each card remembers its own choice.
-function UpcomingCard({ x, items, order, today, onPay, onOpen }) {
+// Card colors for the saved payment methods (demo cards with made-up last digits).
+const METHOD_LOOK = {
+  mada: { name: 'مدى', bg: '#0E7A4B' },
+  visa: { name: 'فيزا', bg: '#1A2F7A' },
+  mastercard: { name: 'ماستركارد', bg: '#2B2B33' },
+  applepay: { name: 'Apple Pay', bg: '#111111' },
+  plcard: { name: 'بطاقة Pay leeway', bg: '#0146E0' },
+};
+
+// Pay right here: pick one of your cards, then the pay button asks for Face ID. No new page opens.
+function InlinePay({ x }) {
+  const router = useRouter();
+  const { state, pay, setDefaultMethod } = useStore();
+  const cards = [
+    ...state.methods.map((m) => ({ id: m.id, type: m.type, last4: m.last4 })),
+    ...(state.card?.issued && !state.card.frozen ? [{ id: 'plcard', type: 'plcard', last4: state.card.last4 }] : []),
+  ];
+  const [method, setMethod] = useState(state.defaultMethod || cards[0]?.id);
+  const [busy, setBusy] = useState(false);
+  if (!x.isNext) {
+    return <T size={13} color={C.onBlue} style={{ marginTop: 12 }}>تُدفع بعد سداد الدفعة التي قبلها</T>;
+  }
+  const doPay = async () => {
+    setBusy(true);
+    const ok = await confirmWithDevice(`تأكيد سداد ${fmt(x.amount)}`); // Face ID on the phone
+    setBusy(false);
+    if (!ok) return;
+    if (method !== 'plcard' && method !== state.defaultMethod) setDefaultMethod(method);
+    pay(x.orderId, false);
+    router.push(`/order/${x.orderId}?paid=${x.amount}`);
+  };
+  return (
+    <View style={{ gap: 12, paddingTop: 12 }}>
+      <T w="s" size={13} color={C.onBlue}>اختر البطاقة</T>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, flexDirection: ROWDIR(), gap: 10 }}>
+        {cards.map((c) => {
+          const on = c.id === method;
+          const look = METHOD_LOOK[c.type] || METHOD_LOOK.mada;
+          return (
+            <Pressable key={c.id} onPress={() => setMethod(c.id)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+              style={{ width: 150, height: 94, borderRadius: 14, padding: 3, borderWidth: 2.5, borderColor: on ? C.fill : 'transparent' }}>
+              <View style={{ flex: 1, borderRadius: 11, backgroundColor: look.bg, padding: 10, justifyContent: 'space-between', opacity: on ? 1 : 0.75 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T w="s" size={13} color="#FFFFFF" exact>{look.name}</T>
+                  {on && <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />}
+                </Row>
+                <T w="s" size={14} color="#FFFFFF" exact>{c.last4 ? `•••• ${c.last4}` : ' '}</T>
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <Button title={`ادفع ${fmt(x.amount)}`} kind="primary" loading={busy} onPress={doPay} />
+      <T size={12} color={C.onBlue} center>تأكيد الدفع ببصمة الوجه · دفع تجريبي لا تُخصم فيه أموال</T>
+    </View>
+  );
+}
+
+// One coming installment as a card. "Purchase details" and "Pay now" each open inside the card;
+// moving to another card closes it and the pill slides back to "Pay now".
+function UpcomingCard({ x, items, order, today, active, onOpen }) {
   const [mode, setMode] = useState('pay');
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!active) { setOpen(false); setMode('pay'); } }, [active]);
   const choose = (m) => {
-    if (m === 'pay') {
-      if (mode === 'pay') onPay(); // already on "Pay now": go and pay
-      setMode('pay');
-    } else setMode(mode === 'details' ? 'pay' : 'details');
+    if (m === mode && open) { setOpen(false); if (m === 'details') setMode('pay'); return; }
+    setMode(m); setOpen(true);
   };
   return (
     <Card tone="blue" style={{ gap: 2, borderRadius: 26, padding: 22, marginHorizontal: 0 }}>
@@ -218,8 +293,13 @@ function UpcomingCard({ x, items, order, today, onPay, onOpen }) {
       <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
       <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
       <PillPair style={{ marginTop: 14 }} value={mode} onChange={choose}
-        options={[['pay', 'ادفع الآن'], ['details', 'تفاصيل الطلب']]} />
-      {mode === 'details' && order && <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />}
+        options={[['details', 'تفاصيل الطلب'], ['pay', 'ادفع الآن']]} />
+      <Collapse open={open && mode === 'details'}>
+        {order && <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />}
+      </Collapse>
+      <Collapse open={open && mode === 'pay'}>
+        {order && <InlinePay x={x} />}
+      </Collapse>
     </Card>
   );
 }
@@ -243,7 +323,7 @@ function UpcomingCarousel({ items, orders, today, onPay, onOpen }) {
           onScroll={(e) => setPage(toIndex(e.nativeEvent.contentOffset.x))}>
           {pages.map((x) => (
             <View key={`${x.orderId}-${x.k}`} style={{ width: w }}>
-              <UpcomingCard x={x} items={items} order={orders.find((o) => o.id === x.orderId)} today={today} onPay={onPay} onOpen={onOpen} />
+              <UpcomingCard x={x} items={items} order={orders.find((o) => o.id === x.orderId)} today={today} active={items.indexOf(x) === page} onOpen={onOpen} />
             </View>
           ))}
         </ScrollView>

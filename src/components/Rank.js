@@ -38,6 +38,10 @@ export function NextRank({ trust, onPress }) {
       </Row>
       <Meter value={trust.onTime - trust.min} max={next.min - trust.min} color={C.fill} />
       <T size={13} color={C.mut}>باقي {trust.toNext} قسط تدفعه في موعده</T>
+      <Row gap={6}>
+        <Ionicons name="flash" size={14} color={C.icon} />
+        <T size={13} style={{ flex: 1 }}>ادفع مبكرًا لتترقّى أسرع: القسط المدفوع قبل موعده بثلاثة أيام يُحسب مرتين</T>
+      </Row>
       <View style={{ gap: 4 }}>
         <T size={13} w="s" color={C.mut}>ستحصل على:</T>
         {LEVEL_PERKS[next.id].map((p) => (

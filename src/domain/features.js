@@ -48,13 +48,20 @@ export const LEVEL_PERKS = {
 
 // Counts installments paid on or before their date, leaving out the payment made at checkout.
 // `bonus` adds on-time payments (used by the test tools).
+// Paying at least this many days before the due date counts twice on the trust ladder.
+// It earns trust only, never a money discount.
+export const EARLY_DAYS = 3;
+const daysBefore = (paidAt, due) => Math.round((Date.parse(due) - Date.parse(String(paidAt).slice(0, 10))) / 864e5);
+
 export function trustLevel(orders, bonus = 0) {
   const extra = Number.isFinite(bonus) ? bonus : 0;
-  const onTime = extra + orders.reduce((n, o) => n + o.installments.filter((i, k) => k > 0 && i.paid && !i.graced && i.paidAt <= i.due).length, 0);
+  const counted = orders.flatMap((o) => o.installments.filter((i, k) => k > 0 && i.paid && !i.graced && i.paidAt <= i.due));
+  const early = counted.filter((i) => daysBefore(i.paidAt, i.due) >= EARLY_DAYS).length;
+  const onTime = extra + counted.length + early;
   let level = LEVELS[0];
   for (const l of LEVELS) if (onTime >= l.min) level = l;
   const next = LEVELS[LEVELS.indexOf(level) + 1] || null;
-  return { ...level, onTime, next, toNext: next ? next.min - onTime : 0 };
+  return { ...level, onTime, early, next, toNext: next ? next.min - onTime : 0 };
 }
 
 // Card subscription price for a member: free at the top level.

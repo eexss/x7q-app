@@ -58,6 +58,8 @@ const EN = {
   'حذف البيانات التجريبية والبدء من جديد': 'Delete test data and start over', 'احذف وابدأ من جديد': 'Delete and start over', 'حذف كل المشتريات والأقساط وإعدادات التجربة، والبدء من جديد بنفس حسابك؟': 'Delete all purchases, installments and test settings, and start over with the same account?',
   'تفاصيل الطلب': 'Purchase details',
   'أقساط متبقية': 'Installments left', 'التالي {x}': 'next {x}', '{x} · التالي {x}': '{x} · next {x}', '{x} من {x}': '{x} of {x}',
+  'ادفع من': 'Pay from', 'ادفع ببصمة الوجه': 'Pay with Face ID', 'ادفع {x} ببصمة الوجه': 'Pay {x} with Face ID', 'المتبقي على هذا الطلب {x}': 'Left on this purchase {x}', 'اكتمل سداد هذا الطلب': 'This purchase is fully paid', 'دفعت مبكرًا: يُحسب هذا القسط مرتين في سلّم الثقة': 'Paid early: this installment counts twice on the trust ladder', 'ادفع مبكرًا لتترقّى أسرع: القسط المدفوع قبل موعده بثلاثة أيام يُحسب مرتين': 'Pay early to rank up faster: an installment paid 3 days before its date counts twice',
+  'اختر البطاقة': 'Choose a card', 'تأكيد الدفع ببصمة الوجه · دفع تجريبي لا تُخصم فيه أموال': 'Confirmed with Face ID · test payment, no money is taken',
   'المتبقي عليك {x}': 'You owe {x}', 'الدفعات': 'Payments', 'الطلبات': 'Purchases', 'مستحق الآن': 'Due now', 'لا شيء مستحق اليوم': 'Nothing due today',
   'متأخر {x} يوم': '{x} days late', 'مستحق اليوم': 'Due today', '{x} يوم متبقي': '{x} days left', 'الحالية': 'Current', 'المكتملة': 'Completed',
   'لا توجد مشتريات حالية': 'No current purchases', 'لا توجد مشتريات مكتملة بعد': 'No completed purchases yet', 'تسوّق الآن': 'Shop now',
@@ -181,7 +183,7 @@ const EN = {
   'دعم بأولوية': 'Priority support', 'حد أعلى بـ 50%': '50% higher limit', 'اشتراك البطاقة مجانًا (قريبًا)': 'Free card subscription (soon)', 'مدير علاقة خاص': 'Personal relationship manager',
   'كل قسط تدفعه في موعده يرفعك درجة': 'Every on-time payment moves you up', 'البداية': 'Start', 'من {x} قسطًا في موعده': 'From {x} on-time payments', 'قسط في موعده': 'on-time payments',
   'باقي': 'Only', 'قسط في موعده للوصول إلى': 'more on-time payments to reach', 'أثناء التقييد لا تُطبّق زيادة الحد من سلّم الثقة.': 'While your account is restricted, trust-ladder limit boosts don’t apply.',
-  'المبلغ بجانب كل مستوى هو حد «4 دفعات». السداد المبكر يُحسب ضمن السداد في الموعد.': 'The amount beside each level is the 4-payment limit. Paying early counts as on time.',
+  'المبلغ بجانب كل مستوى هو حد «4 دفعات». الدفع المبكر قبل الموعد بثلاثة أيام أو أكثر يُحسب مرتين ويسرّع ترقيتك.': 'The amount beside each level is the 4-payment limit. Paying 3 or more days early counts twice and speeds up your upgrade.',
 
   // Charity
   'سقيا الماء': 'Water for all', 'كفالة الأيتام': 'Orphan sponsorship', 'إطعام المحتاجين': 'Feeding the needy', 'فرّج كربة: سداد عن المعسرين': 'Relieve a debtor in hardship',

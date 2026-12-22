@@ -38,12 +38,12 @@ test('trust ladder: on-time installments raise the level and the limit', () => {
   assert.deepEqual(LEVELS.map((l) => [l.min, l.factor]), [[0, 1], [4, 1.15], [10, 1.3], [20, 1.5]]);
   let o = order(400, 'p4', '2026-12-21');
   assert.equal(trustLevel([o], '2026-12-21').id, 'bronze');
-  // four on-time payments across orders -> silver
-  const os = [1, 2].map(() => payNext(payNext(order(400, 'p4', '2026-12-21'), '2027-01-01'), '2027-02-01'));
-  const t = trustLevel(os, '2027-02-01');
+  // four payments on their due dates across orders -> silver (paid on the day, so none count as early)
+  const os = [1, 2].map(() => payNext(payNext(order(400, 'p4', '2026-12-21'), '2027-01-21'), '2027-02-21'));
+  const t = trustLevel(os, '2027-02-21');
   assert.equal(t.onTime, 4);
   assert.equal(t.id, 'silver');
-  assert.deepEqual(effectiveLimits(os, '2027-02-01'), { short: 3450, long: 13800 });
+  assert.deepEqual(effectiveLimits(os, '2027-02-21'), { short: 3450, long: 13800 });
   // a late payment does not count
   const late = payNext(order(400, 'p4', '2026-12-21'), '2027-01-25');
   assert.equal(trustLevel([late], '2027-01-25').onTime, 0);
@@ -95,7 +95,7 @@ test('installments moved by a grace request do not count as on time on the trust
   o = payNext(o, '2026-02-15'); // after the original date, before the new one
   assert.equal(trustLevel([o]).onTime, 0);
   let p = createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-01-10' });
-  p = payNext(p, '2026-02-05');
+  p = payNext(p, '2026-02-09'); // one day early: on time, not early
   assert.equal(trustLevel([p]).onTime, 1);
 });
 
@@ -165,4 +165,20 @@ test('limit color falls by quarters of what is left; payment color rises as it n
   assert.equal(payTone(75, 100), 'green');
   assert.equal(payTone(100, 100), 'green');
   assert.equal(payTone(0, 0), 'blue');
+});
+
+test('paying early speeds up the trust ladder: 3+ days before the due date counts twice', async () => {
+  const { trustLevel, EARLY_DAYS } = await import('../src/domain/features.js');
+  assert.equal(EARLY_DAYS, 3);
+  const o = order(400, 'p4', '2026-12-01');            // due 2027-01-01, 02-01, 03-01
+  const onDay = payNext(o, '2027-01-01');               // on the day: 1 point
+  assert.equal(trustLevel([onDay]).onTime, 1);
+  assert.equal(trustLevel([onDay]).early, 0);
+  const early = payNext(o, '2026-12-29');               // 3 days before: 2 points
+  assert.equal(trustLevel([early]).onTime, 2);
+  assert.equal(trustLevel([early]).early, 1);
+  const twoDays = payNext(o, '2026-12-30');             // 2 days before: on time only
+  assert.equal(trustLevel([twoDays]).onTime, 1);
+  const late = payNext(o, '2027-01-05');                // late: nothing
+  assert.equal(trustLevel([late]).onTime, 0);
 });
