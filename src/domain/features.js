@@ -111,3 +111,24 @@ export function paidByMonth(orders) {
   }
   return Object.keys(by).sort().slice(-6).map((key) => ({ key, amount: by[key] / 100 }));
 }
+
+// Unpaid installments of active orders due within `days` of today (overdue ones included), soonest first.
+// days = null lists every unpaid installment. Only the first unpaid installment of an order can be paid now.
+export function dueWithin(orders, today, days) {
+  const end = days == null ? null : addDays(today, days);
+  return orders
+    .filter((o) => o.installments.some((i) => !i.paid))
+    .flatMap((o) => {
+      const first = o.installments.findIndex((i) => !i.paid);
+      return o.installments
+        .map((i, k) => ({ orderId: o.id, merchant: o.merchant, k, n: o.installments.length, amount: i.amount, due: i.due, isNext: k === first, paid: i.paid }))
+        .filter((x) => !x.paid && (end == null || x.due <= end));
+    })
+    .sort((a, b) => a.due.localeCompare(b.due) || a.k - b.k);
+}
+
+function addDays(ymd, n) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10);
+}

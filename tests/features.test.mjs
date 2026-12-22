@@ -126,3 +126,24 @@ test('paid by month: what was paid in each of the last months, oldest first', as
   assert.deepEqual(paidByMonth([a, b]).map((m) => [m.key, m.amount]), [['2026-01', 100], ['2026-02', 200], ['2026-03', 200]]);
   assert.deepEqual(paidByMonth([]), []);
 });
+
+test('dueWithin lists unpaid installments of active orders by window, soonest first', async () => {
+  const { dueWithin } = await import('../src/domain/features.js');
+  const a = order(300, 'p4', '2026-12-01');   // next due 2027-01-01
+  const b = order(600, 'p4', '2026-12-20');   // next due 2027-01-20
+  const today = '2026-12-28';
+  const w7 = dueWithin([a, b], today, 7);
+  assert.equal(w7.length, 1);
+  assert.equal(w7[0].orderId, a.id);
+  assert.equal(w7[0].isNext, true);
+  const w30 = dueWithin([b, a], today, 30);
+  assert.deepEqual(w30.map((x) => x.due), ['2027-01-01', '2027-01-20']);
+  const all = dueWithin([a, b], today, null);
+  assert.equal(all.length, 6);                      // three left in each order
+  assert.equal(all.filter((x) => x.isNext).length, 2); // only the first unpaid of each can be paid now
+  // Overdue installments are always inside the window.
+  assert.equal(dueWithin([a], '2027-02-15', 7)[0].due, '2027-01-01');
+  // Fully paid orders are left out.
+  const done = payNext(payNext(payNext(a, today), today), today);
+  assert.equal(dueWithin([done], today, null).length, 0);
+});

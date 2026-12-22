@@ -45,7 +45,7 @@ export default function Home() {
           <>
             <T w="b" size={38} color={C.white}>{fmt(next.amount)}</T>
             <T color={C.onBlue}>{dateAr(next.due)} · {next.order.merchant}</T>
-            <Button title="ادفع الآن" kind="primary" style={{ marginTop: 14 }} onPress={() => router.push(`/order/${next.order.id}`)} />
+            <Button title="ادفع الآن" kind="primary" style={{ marginTop: 14 }} onPress={() => router.push('/pay')} />
           </>
         ) : (
           <>
