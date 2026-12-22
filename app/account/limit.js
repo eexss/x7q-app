@@ -51,7 +51,7 @@ export default function Limit() {
                 <T size={11} color={C.mut}>المتاح</T>
                 <T w="b" size={18} color={toneColor(limitTone(max - used, max))}>{fmt(Math.max(0, round2(max - used)))}</T>
               </View>
-              <MiniRing value={max - used} max={max} size={48} label="المتاح" color={toneColor(limitTone(max - used, max))} />
+              <MiniRing value={max - used} max={max} size={48} label="المتاح" />
             </Row>
           </Row>
           <Meter value={max - used} max={max} color={toneColor(limitTone(max - used, max))} />

@@ -28,11 +28,11 @@ export default function RootLayout() {
 
 // Re-renders with the store, so a language or theme change reaches the navigator too.
 function Nav() {
-  const { themeName } = useStore();
+  const { themeName, state } = useStore();
   return (
     <>
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ground } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ground }, gestureEnabled: state.lang === 'en' }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       <Stack.Screen name="lock" options={{ gestureEnabled: false, animation: 'fade' }} />

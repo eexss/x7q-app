@@ -122,7 +122,7 @@ export function MiniRing({ value, max, size = 54, color, track, label }) {
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={color || C.fill} strokeWidth={stroke} fill="none"
             strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - share * p)} strokeLinecap="round" />
         </Svg>
-        <T w="s" size={size >= 54 ? 13 : 11} center>{Math.round(share * p * 100)}%</T>
+        <T w="s" size={Math.round(size * 0.2)} center>{Math.round(share * p * 100)}%</T>
       </View>
       {!!label && <T size={10} color={C.mut} center>{label}</T>}
     </View>

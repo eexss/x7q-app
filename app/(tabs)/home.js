@@ -1,4 +1,5 @@
-import { View, Pressable } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
@@ -11,10 +12,10 @@ import OrderCard from '../../src/components/OrderCard';
 import CardFace from '../../src/components/CardFace';
 import RiskBanner from '../../src/components/RiskBanner';
 import { RankBadge } from '../../src/components/Rank';
-import { ROWDIR, CHEV } from '../../src/i18n';
+import { ROWDIR, CHEV, isEn } from '../../src/i18n';
 import { MiniRing } from '../../src/components/Charts';
 import { toneColor } from '../../src/theme';
-import { limitTone } from '../../src/domain/features';
+import { limitTone, dueWithin } from '../../src/domain/features';
 
 export default function Home() {
   const router = useRouter();
@@ -41,21 +42,15 @@ export default function Home() {
         </View>
         <Mark size={34} />
       </Row>
-      <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
-        <T color={C.onBlue} size={14}>القسط القادم</T>
-        {next ? (
-          <>
-            <T w="b" size={38} color={C.white}>{fmt(next.amount)}</T>
-            <T color={C.onBlue}>{dateAr(next.due)} · {next.order.merchant}</T>
-            <Button title="ادفع الآن" kind="primary" style={{ marginTop: 14 }} onPress={() => router.push('/pay')} />
-          </>
-        ) : (
-          <>
-            <T w="b" size={26} color={C.white}>لا أقساط عليك</T>
-            <T color={C.onBlue}>امسح رمز الدفع في أي متجر شريك لتبدأ</T>
-          </>
-        )}
-      </Header>
+      {next ? (
+        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} onPay={() => router.push('/pay')} />
+      ) : (
+        <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
+          <T color={C.onBlue} size={14}>القسط القادم</T>
+          <T w="b" size={26} color={C.white}>لا أقساط عليك</T>
+          <T color={C.onBlue}>امسح رمز الدفع في أي متجر شريك لتبدأ</T>
+        </Header>
+      )}
 
       <RiskBanner risk={risk} compact />
       {overdue.length > 0 && !risk.restricted && (
@@ -138,11 +133,54 @@ export default function Home() {
   );
 }
 
+// The coming installments, one card each, swiped sideways. Arabic starts from the right, English from the left.
+function UpcomingCarousel({ items, onPay }) {
+  const [w, setW] = useState(0);
+  const [page, setPage] = useState(0);
+  const ref = useRef(null);
+  const ar = !isEn();
+  const pages = ar ? [...items].reverse() : items; // in Arabic the first card sits at the far right
+  const toIndex = (x) => { const k = Math.round(x / Math.max(w, 1)); return ar ? pages.length - 1 - k : k; };
+  const start = () => { if (ar && w) ref.current?.scrollTo({ x: w * (pages.length - 1), animated: false }); };
+  useEffect(start, [w, pages.length, ar]);
+
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: 10 }}>
+      {w > 0 && (
+        <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
+          onContentSizeChange={start}
+          onScroll={(e) => setPage(toIndex(e.nativeEvent.contentOffset.x))}>
+          {pages.map((x) => (
+            <View key={`${x.orderId}-${x.k}`} style={{ width: w }}>
+              <Card tone="blue" style={{ gap: 2, borderRadius: 26, padding: 22, marginHorizontal: 0 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T color={C.onBlue} size={14}>{x.isNext && x === items[0] ? 'القسط القادم' : `الدفعة ${x.k + 1} من ${x.n}`}</T>
+                  <T color={C.onBlue} size={13}>{items.indexOf(x) + 1} / {items.length}</T>
+                </Row>
+                <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
+                <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
+                <Button title="ادفع الآن" kind="primary" style={{ marginTop: 14 }} onPress={onPay} />
+              </Card>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+      {items.length > 1 && (
+        <Row gap={6} style={{ justifyContent: 'center' }}>
+          {items.slice(0, 12).map((_, i) => (
+            <View key={i} style={{ width: i === page ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? C.fill : C.line }} />
+          ))}
+        </Row>
+      )}
+    </View>
+  );
+}
+
 function Limit({ label, used, max }) {
   const tone = toneColor(limitTone(max - used, max));
   return (
     <Row gap={12} style={{ marginTop: 4 }}>
-      <MiniRing value={max - used} max={max} size={44} color={tone} />
+      <MiniRing value={max - used} max={max} size={44} />
       <View style={{ flex: 1, gap: 6 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T size={14} color={C.mut}>{label}</T>

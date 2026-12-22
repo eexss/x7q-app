@@ -1,11 +1,11 @@
-import { createContext, useContext } from 'react';
-import { Text, View, Pressable, ScrollView, ActivityIndicator } from 'react-native';
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
+import { Text, View, Pressable, ScrollView, ActivityIndicator, PanResponder, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { C, F, W, R, shadow, isDark } from '../theme';
 import { RIYAL } from '../domain/money';
-import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV } from '../i18n';
+import { useLang, trChildren, ROWDIR, TALIGN, WDIR, START, BACKCHEV, isEn } from '../i18n';
 
 // Inside a top summary card, white text and on-blue text take that card's own colors,
 // so the card can be a light blue (light mode) or a dark card (dark mode) without editing each screen.
@@ -44,29 +44,61 @@ export const Row = ({ style, children, gap = 10 }) => {
 };
 
 // A calm page on the beige (or dark) ground. `tabs` leaves room for the floating tab bar.
+// Swipe back with a finger from the edge the language reads from: the right edge in Arabic, the left in English.
+// On iPhone in English the system's own swipe does this, so ours only runs in Arabic there (and always on the web).
+const BackCtx = createContext(null);
+const EDGE = 32;
+
+function useEdgeSwipe(backRef) {
+  const { width } = useWindowDimensions();
+  return useMemo(() => {
+    const on = () => !!backRef.current && (!isEn() || Platform.OS === 'web');
+    const fromEdge = (x) => (isEn() ? x <= EDGE : x >= width - EDGE);
+    // x0 is only filled in once the gesture is granted, so the start point comes from where the finger is now minus how far it moved.
+    const ok = (g) => fromEdge(g.moveX - g.dx) && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 2 && (isEn() ? g.dx > 0 : g.dx < 0);
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => on() && ok(g),
+      onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 60 && backRef.current) backRef.current(); },
+      onPanResponderTerminationRequest: () => false,
+    }).panHandlers;
+  }, [width, backRef]);
+}
+
 export function Screen({ children, scroll = true, style, blue, tabs }) {
   useLang();
+  const backRef = useRef(null);
+  const swipe = useEdgeSwipe(backRef);
   const bg = blue ? C.blue : C.ground;
   const pad = { padding: 20, paddingBottom: tabs ? 130 : 48, gap: 18 };
   if (!scroll) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
-        <View style={[{ flex: 1, padding: 20, backgroundColor: bg }, style]}>{children}</View>
-      </SafeAreaView>
+      <BackCtx.Provider value={backRef}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']} {...swipe}>
+          <View style={[{ flex: 1, padding: 20, backgroundColor: bg }, style]}>{children}</View>
+        </SafeAreaView>
+      </BackCtx.Provider>
     );
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
-      <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={[pad, { flexGrow: 1 }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <BackCtx.Provider value={backRef}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']} {...swipe}>
+        <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={[pad, { flexGrow: 1 }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </BackCtx.Provider>
   );
 }
 
 // A plain page title. Anything passed inside appears in one rounded summary card.
 export function Header({ title, sub, onBack, children, style }) {
   useLang();
+  const backRef = useContext(BackCtx);
+  useEffect(() => {
+    if (!backRef) return undefined;
+    backRef.current = onBack || null;
+    return () => { backRef.current = null; };
+  }, [backRef, onBack]);
   return (
     <View style={{ gap: 6 }}>
       {onBack && (
