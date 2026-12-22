@@ -1,0 +1,34 @@
+# Builds the same unsigned iPhone .ipa as .github/workflows/ios-ipa.yml, on Codemagic's Macs
+# (free tier: 500 Mac build minutes a month). Install the .ipa with a sideloading tool such as iloader,
+# which signs it with your own Apple ID.
+workflows:
+  ios-ipa:
+    name: iPhone app (unsigned .ipa)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 22
+      xcode: latest
+    # No triggering section: builds start only by hand from the Codemagic site, so free minutes are spent only on request.
+    scripts:
+      - name: Install packages and run tests
+        script: |
+          npm ci
+          npm test
+      - name: Generate the iOS project
+        script: npx expo prebuild --platform ios --clean
+      - name: Build (Release, unsigned)
+        script: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
+      - name: Package .ipa
+        script: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry PayLeeway.ipa Payload
+          ls -lh PayLeeway.ipa
+    artifacts:
+      - PayLeeway.ipa
