@@ -57,6 +57,7 @@ const EN = {
   'سداد كل المستحقات {x}': 'Pay everything due {x}', 'سداد كل المتبقي {x}': 'Pay off everything {x}', 'المتبقي {x}': 'Remaining {x}',
   'حذف البيانات التجريبية والبدء من جديد': 'Delete test data and start over', 'احذف وابدأ من جديد': 'Delete and start over', 'حذف كل المشتريات والأقساط وإعدادات التجربة، والبدء من جديد بنفس حسابك؟': 'Delete all purchases, installments and test settings, and start over with the same account?',
   'تفاصيل الطلب': 'Purchase details',
+  'أقساط متبقية': 'Installments left', 'التالي {x}': 'next {x}', '{x} · التالي {x}': '{x} · next {x}', '{x} من {x}': '{x} of {x}',
   'المتبقي عليك {x}': 'You owe {x}', 'الدفعات': 'Payments', 'الطلبات': 'Purchases', 'مستحق الآن': 'Due now', 'لا شيء مستحق اليوم': 'Nothing due today',
   'متأخر {x} يوم': '{x} days late', 'مستحق اليوم': 'Due today', '{x} يوم متبقي': '{x} days left', 'الحالية': 'Current', 'المكتملة': 'Completed',
   'لا توجد مشتريات حالية': 'No current purchases', 'لا توجد مشتريات مكتملة بعد': 'No completed purchases yet', 'تسوّق الآن': 'Shop now',

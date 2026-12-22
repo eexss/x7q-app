@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
+import { View, Pressable, ScrollView, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, T, Row, Card, Button, Meter, Mark } from '../../src/ui';
 import { C, isDark, tint, soft } from '../../src/theme';
 import { useStore } from '../../src/store';
-import { fmt, dateAr } from '../../src/format';
-import { outstanding, instStatus, isDone } from '../../src/domain/orders';
+import { fmt, dateAr, CONTRACT_NAME } from '../../src/format';
+import { outstanding, instStatus, isDone, remaining } from '../../src/domain/orders';
+import { PLANS } from '../../src/domain/plans';
+import { round2 } from '../../src/domain/money';
 import { LIMITS } from '../../src/domain/plans';
 import OrderCard from '../../src/components/OrderCard';
 import CardFace from '../../src/components/CardFace';
@@ -15,7 +17,7 @@ import { RankBadge } from '../../src/components/Rank';
 import { ROWDIR, CHEV, isEn } from '../../src/i18n';
 import { MiniRing } from '../../src/components/Charts';
 import { toneColor } from '../../src/theme';
-import { limitTone, dueWithin } from '../../src/domain/features';
+import { limitTone, dueWithin, payTone } from '../../src/domain/features';
 
 export default function Home() {
   const router = useRouter();
@@ -43,7 +45,7 @@ export default function Home() {
         <Mark size={34} />
       </Row>
       {next ? (
-        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} onPay={() => router.push('/pay')} onOpen={(id) => router.push(`/order/${id}`)} />
+        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} orders={state.orders} today={today} onPay={() => router.push('/pay')} onOpen={(id) => router.push(`/order/${id}`)} />
       ) : (
         <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
           <T color={C.onBlue} size={14}>القسط القادم</T>
@@ -133,26 +135,97 @@ export default function Home() {
   );
 }
 
-// Two actions in one rounded track, like the segmented control: the main one is the raised white pill.
-function PillPair({ main, other, style }) {
+// Two choices in one rounded track. A blue pill slides to the one you tap, like a segmented control.
+// "Pay now" opens the pay page; "Purchase details" opens a short summary inside the card.
+function PillPair({ value, onChange, options, style }) {
+  const [w, setW] = useState(0);
+  const pos = useRef(new Animated.Value(0)).current;
+  const k = options.findIndex((o) => o[0] === value);
+  const half = (w - 8) / 2;
+  // Row order follows the language, so the first option sits on the right in Arabic.
+  const offset = (idx) => (isEn() ? idx : options.length - 1 - idx) * half;
+  useEffect(() => {
+    Animated.spring(pos, { toValue: offset(k), useNativeDriver: false, speed: 18, bounciness: 6 }).start();
+  }, [k, half]);
   const track = isDark() ? C.ground : C.segTrack;
   return (
-    <Row gap={4} style={[{ backgroundColor: track, borderRadius: 28, padding: 4 }, style]}>
-      <Pressable onPress={main[1]} accessibilityRole="button"
-        style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: C.segPill, opacity: pressed ? 0.85 : 1,
-          shadowColor: '#0B1633', shadowOpacity: isDark() ? 0 : 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 })}>
-        <T w="b" size={16} color={C.ink}>{main[0]}</T>
-      </Pressable>
-      <Pressable onPress={other[1]} accessibilityRole="button"
-        style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <T w="s" size={16} color={C.mut}>{other[0]}</T>
-      </Pressable>
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ backgroundColor: track, borderRadius: 28, padding: 4 }, style]}>
+      {w > 0 && (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: half, borderRadius: 24, backgroundColor: C.fill, transform: [{ translateX: pos }] }} />
+      )}
+      <Row gap={0}>
+        {options.map(([key, label]) => {
+          const on = key === value;
+          return (
+            <Pressable key={key} onPress={() => onChange(key)} accessibilityRole="button" accessibilityState={{ selected: on }}
+              style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' }}>
+              <T w={on ? 'b' : 's'} size={16} color={on ? '#FFFFFF' : C.mut}>{label}</T>
+            </Pressable>
+          );
+        })}
+      </Row>
+    </View>
+  );
+}
+
+// A short summary of the purchase, shown inside the card when "Purchase details" is chosen.
+function BriefDetails({ order, today, onOpen }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(fade, { toValue: 1, duration: 260, useNativeDriver: false }).start(); }, []);
+  const left = remaining(order);
+  const paid = round2(order.grand - left);
+  const leftCount = order.installments.filter((i) => !i.paid).length;
+  const next = order.installments.find((i) => !i.paid);
+  const line = (k, v) => (
+    <Row style={{ justifyContent: 'space-between' }}>
+      <T size={13} color={C.onBlue}>{k}</T>
+      <T w="s" size={13} color={C.white}>{v}</T>
     </Row>
+  );
+  return (
+    <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }], gap: 10, marginTop: 12 }}>
+      <Row gap={14}>
+        <MiniRing value={paid} max={order.grand} label="مدفوع" color={toneColor(payTone(paid, order.grand))} />
+        <View style={{ flex: 1, gap: 4 }}>
+          {line('الخطة', `${CONTRACT_NAME[order.contract]} · ${PLANS[order.planId].label}`)}
+          {line('المدفوع', `${fmt(paid)} من ${fmt(order.grand)}`)}
+          {line('المتبقي', fmt(left))}
+          {line('أقساط متبقية', `${leftCount}${next ? ` · التالي ${dateAr(next.due, false)}` : ''}`)}
+        </View>
+      </Row>
+      <Pressable onPress={onOpen} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+        <T w="s" size={14} color={C.blue}>كل تفاصيل الطلب</T>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// One coming installment as a card; each card remembers its own choice.
+function UpcomingCard({ x, items, order, today, onPay, onOpen }) {
+  const [mode, setMode] = useState('pay');
+  const choose = (m) => {
+    if (m === 'pay') {
+      if (mode === 'pay') onPay(); // already on "Pay now": go and pay
+      setMode('pay');
+    } else setMode(mode === 'details' ? 'pay' : 'details');
+  };
+  return (
+    <Card tone="blue" style={{ gap: 2, borderRadius: 26, padding: 22, marginHorizontal: 0 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T color={C.onBlue} size={14}>{x.isNext && x === items[0] ? 'القسط القادم' : `الدفعة ${x.k + 1} من ${x.n}`}</T>
+        <T color={C.onBlue} size={13}>{items.indexOf(x) + 1} / {items.length}</T>
+      </Row>
+      <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
+      <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
+      <PillPair style={{ marginTop: 14 }} value={mode} onChange={choose}
+        options={[['pay', 'ادفع الآن'], ['details', 'تفاصيل الطلب']]} />
+      {mode === 'details' && order && <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />}
+    </Card>
   );
 }
 
 // The coming installments, one card each, swiped sideways. Arabic starts from the right, English from the left.
-function UpcomingCarousel({ items, onPay, onOpen }) {
+function UpcomingCarousel({ items, orders, today, onPay, onOpen }) {
   const [w, setW] = useState(0);
   const [page, setPage] = useState(0);
   const ref = useRef(null);
@@ -165,21 +238,12 @@ function UpcomingCarousel({ items, onPay, onOpen }) {
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: 10 }}>
       {w > 0 && (
-        <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
+        <ScrollView ref={ref} horizontal pagingEnabled contentContainerStyle={{ alignItems: 'flex-start' }} showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
           onContentSizeChange={start}
           onScroll={(e) => setPage(toIndex(e.nativeEvent.contentOffset.x))}>
           {pages.map((x) => (
             <View key={`${x.orderId}-${x.k}`} style={{ width: w }}>
-              <Card tone="blue" style={{ gap: 2, borderRadius: 26, padding: 22, marginHorizontal: 0 }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T color={C.onBlue} size={14}>{x.isNext && x === items[0] ? 'القسط القادم' : `الدفعة ${x.k + 1} من ${x.n}`}</T>
-                  <T color={C.onBlue} size={13}>{items.indexOf(x) + 1} / {items.length}</T>
-                </Row>
-                <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
-                <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
-                <PillPair style={{ marginTop: 14 }}
-                  main={['ادفع الآن', onPay]} other={['تفاصيل الطلب', () => onOpen(x.orderId)]} />
-              </Card>
+              <UpcomingCard x={x} items={items} order={orders.find((o) => o.id === x.orderId)} today={today} onPay={onPay} onOpen={onOpen} />
             </View>
           ))}
         </ScrollView>
