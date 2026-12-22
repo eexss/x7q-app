@@ -131,8 +131,18 @@ export default function Pay() {
   const active = state.orders.filter((o) => !isDone(o));
   const done = state.orders.filter((o) => isDone(o));
   // For "all active purchases": each purchase with its next payment.
-  const activeRows = dueWithin(active, today, null).filter((x) => x.isNext);
+  const allUnpaid = dueWithin(active, today, null);
+  const activeRows = allUnpaid.filter((x) => x.isNext);
+  const allLeft = round2(allUnpaid.reduce((s, x) => s + x.amount, 0));
 
+  // Pay several installments in one go: `list` holds dueWithin rows; each order is paid in order, oldest first.
+  const payMany = async (list, label) => {
+    const total = round2(list.reduce((s, x) => s + x.amount, 0));
+    if (!list.length || !(await confirmWithDevice(`تأكيد سداد ${fmt(total)}`))) return;
+    list.forEach((x) => pay(x.orderId, false));
+    setOpen(null);
+    setPaidMsg(`تم سداد ${fmt(total)} (دفع تجريبي)`);
+  };
   const doPay = async (order, amount) => {
     if (!(await confirmWithDevice(`تأكيد سداد ${fmt(amount)}`))) return;
     pay(order.id, false);
@@ -157,13 +167,19 @@ export default function Pay() {
         <>
           {nearest ? (
             <Card style={{ gap: 6 }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <T size={14} color={C.mut}>أقرب دفعة</T>
-                {whenTag(nearest.due, today)}
-              </Row>
-              <T w="b" size={34}>{fmt(nearest.amount)}</T>
-              <T size={14} color={C.mut}>{nearest.merchant} · الدفعة {nearest.k + 1} من {nearest.n} · {dateAr(nearest.due)}</T>
+              <Pressable onPress={() => toggle('nearest')} accessibilityRole="button" accessibilityState={{ expanded: open === 'nearest' }} style={{ gap: 6 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T size={14} color={C.mut}>أقرب دفعة</T>
+                  <Row gap={8}>
+                    {whenTag(nearest.due, today)}
+                    <Ionicons name={open === 'nearest' ? 'chevron-up' : 'chevron-down'} size={18} color={C.mut} />
+                  </Row>
+                </Row>
+                <T w="b" size={34}>{fmt(nearest.amount)}</T>
+                <T size={14} color={C.mut}>{nearest.merchant} · الدفعة {nearest.k + 1} من {nearest.n} · {dateAr(nearest.due)}</T>
+              </Pressable>
               <Button title={`ادفع ${fmt(nearest.amount)}`} kind="primary" style={{ marginTop: 8 }} onPress={() => doPay(byId[nearest.orderId], nearest.amount)} />
+              {open === 'nearest' && <Details order={byId[nearest.orderId]} today={today} onOpen={() => goOrder(nearest.orderId)} />}
             </Card>
           ) : (
             <Card style={{ alignItems: 'center', gap: 6 }}>
@@ -181,6 +197,7 @@ export default function Pay() {
                 <T w="s" size={14}>المجموع {fmt(dueTotal)}</T>
               </Row>
               {due.length === 0 && <T center color={C.mut}>لا دفعات مستحقة في هذه المدة</T>}
+              {due.length > 1 && <Button title={`سداد كل المستحقات ${fmt(dueTotal)}`} kind="secondary" onPress={() => payMany(due)} />}
               {due.map((x) => (
                 <Item key={`${x.orderId}-${x.k}`} order={byId[x.orderId]} inst={x} today={today}
                   open={open === `${x.orderId}-${x.k}`} onToggle={() => toggle(`${x.orderId}-${x.k}`)} onPay={doPay} onOpen={() => goOrder(x.orderId)} />
@@ -188,7 +205,11 @@ export default function Pay() {
             </>
           ) : (
             <>
-              <T size={14} color={C.mut}>{activeRows.length} عملية نشطة</T>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T size={14} color={C.mut}>{activeRows.length} عملية نشطة</T>
+                <T w="s" size={14}>المتبقي {fmt(allLeft)}</T>
+              </Row>
+              {activeRows.length > 0 && <Button title={`سداد كل المتبقي ${fmt(allLeft)}`} kind="secondary" onPress={() => payMany(allUnpaid)} />}
               {activeRows.length === 0 && <T center color={C.mut}>لا عمليات نشطة</T>}
               {activeRows.map((x) => (
                 <Item key={x.orderId} order={byId[x.orderId]} inst={x} today={today}

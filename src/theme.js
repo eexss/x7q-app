@@ -67,7 +67,7 @@ const DARK = {
   heroTrack: 'rgba(255,255,255,0.18)',
   okFill: '#1F7F55',
   segTrack: '#191F2D',
-  icon: '#FF8A4C',        // one color for icons at night: a warm orange, softened for dark backgrounds
+  icon: '#1D7EC2',        // icons at night use the same blue as the buttons
   iconBg: 'transparent',
   segPill: '#2C3446',
 };

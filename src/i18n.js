@@ -54,6 +54,7 @@ const EN = {
 
   // Orders tab
   'نشطة': 'Active', 'مكتملة': 'Completed', 'أقرب دفعة': 'Next payment due', 'بعد {x} يوم': 'In {x} days', 'ادفع {x}': 'Pay {x}', 'الدفعة {x} من {x} · {x}': 'Payment {x} of {x} · {x}', '{x} · الدفعة {x} من {x} · {x}': '{x} · Payment {x} of {x} · {x}', 'خلال 7 أيام': 'Within 7 days', 'خلال 30 يومًا': 'Within 30 days', 'كل النشطة': 'All active', '{x} دفعة': '{x} payments', 'المجموع {x}': 'Total {x}', 'لا دفعات مستحقة في هذه المدة': 'Nothing due in this period', '{x} عملية نشطة': '{x} active purchases', 'لا عمليات نشطة': 'No active purchases', 'لا عمليات مكتملة بعد': 'No completed purchases yet', 'لا دفعات عليك': 'You have no payments', 'كل تفاصيل الطلب': 'All purchase details', 'الخطة': 'Plan', 'الإجمالي': 'Total', 'المدفوع': 'Paid', 'تُدفع بعد سداد الدفعة التي قبلها': 'Can be paid after the payment before it', 'ما دفعته كل شهر': 'Paid each month', 'المتاح': 'Available', 'مستخدم': 'used', 'الأشهر القادمة': 'Coming months',
+  'سداد كل المستحقات {x}': 'Pay everything due {x}', 'سداد كل المتبقي {x}': 'Pay off everything {x}', 'المتبقي {x}': 'Remaining {x}',
   'المتبقي عليك {x}': 'You owe {x}', 'الدفعات': 'Payments', 'الطلبات': 'Purchases', 'مستحق الآن': 'Due now', 'لا شيء مستحق اليوم': 'Nothing due today',
   'متأخر {x} يوم': '{x} days late', 'مستحق اليوم': 'Due today', '{x} يوم متبقي': '{x} days left', 'الحالية': 'Current', 'المكتملة': 'Completed',
   'لا توجد مشتريات حالية': 'No current purchases', 'لا توجد مشتريات مكتملة بعد': 'No completed purchases yet', 'تسوّق الآن': 'Shop now',
