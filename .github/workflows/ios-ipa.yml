@@ -6,14 +6,16 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Mac to build on (macos-latest or macos-15-intel)
-        default: macos-latest
+        description: Mac to build on (macos-15, macos-latest or macos-15-intel)
+        default: macos-15
   push:
     branches: [main]
 
 jobs:
   ipa:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    # GitHub's macos-latest (macOS 26, Apple chip) pool has been starved since November 2026 and cancels jobs
+    # after 15 minutes without a machine; the macos-15 pool still gets runners.
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
