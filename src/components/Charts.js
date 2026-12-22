@@ -5,6 +5,8 @@ import { T, Row } from '../ui';
 import { C } from '../theme';
 import { fmt, dateAr } from '../format';
 import { ROWDIR } from '../i18n';
+import { toneColor } from '../theme';
+import { payTone } from '../domain/features';
 
 // Grows from 0 to 1 over `ms` when the screen opens: the charts fill in instead of appearing at once.
 function useGrow(ms = 700, key = '') {
@@ -31,19 +33,20 @@ export function PaidRing({ summary, size = 128 }) {
   const r = (size - stroke) / 2;
   const len = 2 * Math.PI * r;
   const shown = summary.ratio * p;
+  const tone = toneColor(payTone(summary.paid, summary.total));
   return (
     <Row gap={18} style={{ alignItems: 'center' }}>
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.line} strokeWidth={stroke} fill="none" />
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.fill} strokeWidth={stroke} fill="none"
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={tone} strokeWidth={stroke} fill="none"
             strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - shown)} strokeLinecap="round" />
         </Svg>
         <T w="b" size={24} center>{Math.round(shown * 100)}%</T>
         <T size={11} color={C.mut} center>مدفوع</T>
       </View>
       <View style={{ flex: 1, gap: 10 }}>
-        <Legend color={C.fill} label="دفعت" value={fmt(summary.paid)} />
+        <Legend color={tone} label="دفعت" value={fmt(summary.paid)} />
         <Legend color={C.line} label="المتبقي" value={fmt(summary.remaining)} />
         <View style={{ height: 1, backgroundColor: C.line }} />
         <Legend label="الإجمالي" value={fmt(summary.total)} />

@@ -13,6 +13,8 @@ import RiskBanner from '../../src/components/RiskBanner';
 import { RankBadge } from '../../src/components/Rank';
 import { ROWDIR, CHEV } from '../../src/i18n';
 import { MiniRing } from '../../src/components/Charts';
+import { toneColor } from '../../src/theme';
+import { limitTone } from '../../src/domain/features';
 
 export default function Home() {
   const router = useRouter();
@@ -137,15 +139,16 @@ export default function Home() {
 }
 
 function Limit({ label, used, max }) {
+  const tone = toneColor(limitTone(max - used, max));
   return (
     <Row gap={12} style={{ marginTop: 4 }}>
-      <MiniRing value={max - used} max={max} size={44} />
+      <MiniRing value={max - used} max={max} size={44} color={tone} />
       <View style={{ flex: 1, gap: 6 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T size={14} color={C.mut}>{label}</T>
-          <T w="b" size={15} color={C.blue}>{fmt(Math.max(0, max - used))}</T>
+          <T w="b" size={15} color={tone}>{fmt(Math.max(0, max - used))}</T>
         </Row>
-        <Meter value={max - used} max={max} track={C.blueSoft} />
+        <Meter value={max - used} max={max} color={tone} />
       </View>
     </Row>
   );

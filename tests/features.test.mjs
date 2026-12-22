@@ -147,3 +147,22 @@ test('dueWithin lists unpaid installments of active orders by window, soonest fi
   const done = payNext(payNext(payNext(a, today), today), today);
   assert.equal(dueWithin([done], today, null).length, 0);
 });
+
+test('limit color falls by quarters of what is left; payment color rises as it nears the end', async () => {
+  const { limitTone, payTone } = await import('../src/domain/features.js');
+  assert.equal(limitTone(1000, 1000), 'green');
+  assert.equal(limitTone(760, 1000), 'green');
+  assert.equal(limitTone(750, 1000), 'yellow');
+  assert.equal(limitTone(500, 1000), 'orange');
+  assert.equal(limitTone(260, 1000), 'orange');
+  assert.equal(limitTone(250, 1000), 'red');
+  assert.equal(limitTone(0, 1000), 'red');
+  assert.equal(limitTone(0, 0), 'red');
+  assert.equal(payTone(0, 100), 'blue');
+  assert.equal(payTone(39, 100), 'blue');
+  assert.equal(payTone(40, 100), 'yellow');
+  assert.equal(payTone(74, 100), 'yellow');
+  assert.equal(payTone(75, 100), 'green');
+  assert.equal(payTone(100, 100), 'green');
+  assert.equal(payTone(0, 0), 'blue');
+});

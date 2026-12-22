@@ -136,6 +136,8 @@ export function StoreProvider({ children }) {
       payJamiya: (id, month) => setState((s) => ({ ...s, jamiyas: s.jamiyas.map((j) => (j.id === id && !j.paid.includes(month) ? { ...j, paid: [...j.paid, month] } : j)) })),
       jamiyaSchedule,
       setCard: (patch) => setState((s) => ({ ...s, card: { ...(s.card || NEW_CARD), ...patch } })),
+      // Clears purchases and every test setting but keeps the signed-in user, language and theme.
+      resetData: () => setState((s) => ({ ...EMPTY, user: s.user, lang: s.lang, theme: s.theme })),
       reset: () => { setState((s) => ({ ...EMPTY, lang: s.lang, theme: s.theme })); setUnlocked(false); },
     };
   }, [state, loaded, unlocked, themeName]);

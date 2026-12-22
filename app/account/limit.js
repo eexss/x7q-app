@@ -11,6 +11,8 @@ import { LIMITS } from '../../src/domain/plans';
 import { round2 } from '../../src/domain/money';
 import RiskBanner from '../../src/components/RiskBanner';
 import { MiniRing } from '../../src/components/Charts';
+import { toneColor } from '../../src/theme';
+import { limitTone } from '../../src/domain/features';
 
 const FACTORS = [
   ['document-text', 'سجلك الائتماني', 'من الشركة السعودية للمعلومات الائتمانية (سمة)'],
@@ -47,12 +49,12 @@ export default function Limit() {
             <Row gap={12}>
               <View style={{ alignItems: 'flex-end' }}>
                 <T size={11} color={C.mut}>المتاح</T>
-                <T w="b" size={18} color={C.ok}>{fmt(Math.max(0, round2(max - used)))}</T>
+                <T w="b" size={18} color={toneColor(limitTone(max - used, max))}>{fmt(Math.max(0, round2(max - used)))}</T>
               </View>
-              <MiniRing value={used} max={max} size={48} label="مستخدم" />
+              <MiniRing value={max - used} max={max} size={48} label="المتاح" color={toneColor(limitTone(max - used, max))} />
             </Row>
           </Row>
-          <Meter value={max - used} max={max} color={C.ok} track={C.okSoft} />
+          <Meter value={max - used} max={max} color={toneColor(limitTone(max - used, max))} />
           <Row style={{ justifyContent: 'space-between' }}>
             <T size={13} color={C.mut}>مستخدم {fmt(used)}</T>
             <T size={13} color={max < full ? C.bad : C.mut}>الحد {fmt(max)}{max < full ? ` (خُفّض من ${fmt(full)})` : ''}</T>

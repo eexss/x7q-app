@@ -14,6 +14,8 @@ import { dueWithin } from '../src/domain/features';
 import { confirmWithDevice } from '../src/auth';
 import { orderTag } from '../src/components/OrderCard';
 import { MiniRing } from '../src/components/Charts';
+import { toneColor } from '../src/theme';
+import { payTone } from '../src/domain/features';
 
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
 
@@ -43,7 +45,7 @@ function Details({ order, today, onOpen }) {
     <View style={{ gap: 12, marginTop: 4 }}>
       <Divider />
       <Row gap={14}>
-        <MiniRing value={paid} max={order.grand} label="مدفوع" />
+        <MiniRing value={paid} max={order.grand} label="مدفوع" color={toneColor(payTone(paid, order.grand))} />
         <View style={{ flex: 1, gap: 4 }}>
           <Line k="نوع العقد" v={CONTRACT_NAME[order.contract]} />
           <Line k="الخطة" v={PLANS[order.planId].label} />

@@ -39,9 +39,10 @@ function completion(u, methods) {
 
 export default function Account() {
   const router = useRouter();
-  const { state, today, limits, risk, trust, advance, reset, lock, setAutopay, setNotify, setLanguage, setTheme, addTrustBonus } = useStore();
+  const { state, today, limits, risk, trust, advance, reset, resetData, lock, setAutopay, setNotify, setLanguage, setTheme, addTrustBonus } = useStore();
   const summary = paymentSummary(state.orders, today);
   const [confirmOut, setConfirmOut] = useState(false);
+  const [confirmWipe, setConfirmWipe] = useState(false);
   const u = state.user;
   const available = round2(Math.max(0, limits.short - outstanding(state.orders, 'short')) + Math.max(0, limits.long - outstanding(state.orders, 'long')));
   const activeNotes = state.orders.filter((o) => o.note && noteStatus(o) === 'active');
@@ -217,6 +218,23 @@ export default function Account() {
         </Card>
       ) : (
         <Button title="تسجيل الخروج" kind="light" onPress={() => setConfirmOut(true)} style={{ alignSelf: 'center', minWidth: 180 }} />
+      )}
+
+      {confirmWipe ? (
+        <Card>
+          <T w="s" center>حذف كل المشتريات والأقساط وإعدادات التجربة، والبدء من جديد بنفس حسابك؟</T>
+          <Row>
+            <Button title="احذف وابدأ من جديد" kind="danger" onPress={() => { resetData(); setConfirmWipe(false); router.replace('/home'); }} style={{ flex: 1 }} />
+            <Button title="تراجع" kind="secondary" onPress={() => setConfirmWipe(false)} style={{ flex: 1 }} />
+          </Row>
+        </Card>
+      ) : (
+        <Pressable onPress={() => setConfirmWipe(true)} accessibilityRole="button" style={{ alignSelf: 'center', padding: 8 }}>
+          <Row gap={6}>
+            <Ionicons name="trash-outline" size={16} color={C.bad} />
+            <T w="s" size={14} color={C.bad}>حذف البيانات التجريبية والبدء من جديد</T>
+          </Row>
+        </Pressable>
       )}
 
       <View style={{ gap: 4, marginTop: 4 }}>

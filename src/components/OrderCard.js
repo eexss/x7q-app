@@ -7,6 +7,8 @@ import { fmt, CONTRACT_NAME, dateAr } from '../format';
 import { remaining, instStatus, isDone } from '../domain/orders';
 import { PLANS } from '../domain/plans';
 import { round2 } from '../domain/money';
+import { toneColor } from '../theme';
+import { payTone } from '../domain/features';
 
 export function orderTag(order, today) {
   if (isDone(order)) return <Tag text="مكتمل" tone="ok" />;
@@ -36,7 +38,7 @@ export default function OrderCard({ order, today }) {
         </Row>
         {orderTag(order, today)}
       </Row>
-      <Meter value={paid} max={order.grand} track={C.blueSoft} />
+      <Meter value={paid} max={order.grand} color={toneColor(payTone(paid, order.grand))} />
       <Row style={{ justifyContent: 'space-between' }}>
         <T size={13} color={C.mut}>دفعت {fmt(paid)} من {fmt(order.grand)}</T>
         {next && <T size={13} color={C.blue} w="m">القادم {dateAr(next.due, false)}</T>}

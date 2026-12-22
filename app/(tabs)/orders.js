@@ -13,6 +13,8 @@ import { confirmWithDevice } from '../../src/auth';
 import OrderCard from '../../src/components/OrderCard';
 import { MiniRing, MiniBars } from '../../src/components/Charts';
 import { paymentSummary } from '../../src/domain/features';
+import { toneColor } from '../../src/theme';
+import { payTone } from '../../src/domain/features';
 
 const ORDINAL = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة'];
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
@@ -71,7 +73,7 @@ export default function Orders() {
             <T size={14} color={C.mut}>كل الدفعات المتبقية: {fmt(allLeft)}</T>
             {summary.total > 0 && (
               <Row gap={16} style={{ marginTop: 6, alignItems: 'flex-end' }}>
-                <MiniRing value={summary.paid} max={summary.total} label="مدفوع" />
+                <MiniRing value={summary.paid} max={summary.total} label="مدفوع" color={toneColor(payTone(summary.paid, summary.total))} />
                 <View style={{ flex: 1 }}><MiniBars items={summary.months} title="الأشهر القادمة" /></View>
               </Row>
             )}

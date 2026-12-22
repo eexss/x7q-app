@@ -15,6 +15,8 @@ const LIGHT = {
   line: '#EFEDE7',
   ok: '#14804F',
   okSoft: '#E2F3EA',
+  yellow: '#D9A400',      // meter colors between green and red
+  orange: '#E8710A',
   warn: '#9A5B00',
   warnSoft: '#FDF1DC',
   bad: '#C0281C',
@@ -53,6 +55,8 @@ const DARK = {
   line: '#2A3144',
   ok: '#5CC497',
   okSoft: '#173328',
+  yellow: '#E8C55A',
+  orange: '#F0995A',
   warn: '#E9B86C',
   warnSoft: '#362C18',
   bad: '#F08A80',
@@ -118,4 +122,9 @@ export function soft(fg) {
   if (mode !== 'dark' || !h) return fg;
   const mix = (i) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.6 + 255 * 0.4).toString(16).padStart(2, '0');
   return '#' + mix(1) + mix(3) + mix(5);
+}
+
+// Meter and ring colors by stage (see limitTone and payTone).
+export function toneColor(t) {
+  return { green: C.ok, yellow: C.yellow, orange: C.orange, red: C.bad, blue: C.fill }[t] || C.fill;
 }

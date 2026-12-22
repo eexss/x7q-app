@@ -132,3 +132,20 @@ function addDays(ymd, n) {
   const t = new Date(Date.UTC(y, m - 1, d + n));
   return t.toISOString().slice(0, 10);
 }
+
+// Spending limit: green while more than three quarters is left, then yellow, orange, and red in the last quarter.
+export function limitTone(left, max) {
+  const share = max > 0 ? left / max : 0;
+  if (share > 0.75) return 'green';
+  if (share > 0.5) return 'yellow';
+  if (share > 0.25) return 'orange';
+  return 'red';
+}
+
+// Paying off a purchase: blue at the start, yellow past 40%, green from 75% as it nears the end.
+export function payTone(paid, total) {
+  const share = total > 0 ? paid / total : 0;
+  if (share >= 0.75) return 'green';
+  if (share >= 0.4) return 'yellow';
+  return 'blue';
+}

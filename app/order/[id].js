@@ -12,6 +12,8 @@ import { round2 } from '../../src/domain/money';
 import { confirmWithDevice } from '../../src/auth';
 import { orderTag } from '../../src/components/OrderCard';
 import { MiniRing } from '../../src/components/Charts';
+import { toneColor } from '../../src/theme';
+import { payTone } from '../../src/domain/features';
 
 // Colour per installment state: green paid, amber due today, red late, blue upcoming.
 const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
@@ -63,9 +65,9 @@ export default function OrderDetail() {
             <T color={C.onBlue}>المتبقي</T>
             <T w="b" size={30} color={C.white}>{fmt(left)}</T>
           </View>
-          <MiniRing value={paid} max={order.grand} label="مدفوع" />
+          <MiniRing value={paid} max={order.grand} label="مدفوع" color={toneColor(payTone(paid, order.grand))} />
         </Row>
-        <Meter value={paid} max={order.grand} color={C.white} track="rgba(255,255,255,0.25)" />
+        <Meter value={paid} max={order.grand} color={toneColor(payTone(paid, order.grand))} track={C.line} />
         <Row style={{ justifyContent: 'space-between' }}>
           <T size={13} color={C.onBlue}>دفعت {fmt(paid)}</T>
           <T size={13} color={C.onBlue}>الإجمالي {fmt(order.grand)} · {PLANS[order.planId].label}</T>
