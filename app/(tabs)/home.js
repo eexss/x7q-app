@@ -43,7 +43,7 @@ export default function Home() {
         <Mark size={34} />
       </Row>
       {next ? (
-        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} onPay={() => router.push('/pay')} />
+        <UpcomingCarousel items={dueWithin(state.orders, today, null).slice(0, 12)} onPay={() => router.push('/pay')} onOpen={(id) => router.push(`/order/${id}`)} />
       ) : (
         <Header style={{ gap: 2, backgroundColor: C.homeCard }}>
           <T color={C.onBlue} size={14}>القسط القادم</T>
@@ -134,7 +134,7 @@ export default function Home() {
 }
 
 // The coming installments, one card each, swiped sideways. Arabic starts from the right, English from the left.
-function UpcomingCarousel({ items, onPay }) {
+function UpcomingCarousel({ items, onPay, onOpen }) {
   const [w, setW] = useState(0);
   const [page, setPage] = useState(0);
   const ref = useRef(null);
@@ -159,7 +159,10 @@ function UpcomingCarousel({ items, onPay }) {
                 </Row>
                 <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
                 <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
-                <Button title="ادفع الآن" kind="primary" style={{ marginTop: 14 }} onPress={onPay} />
+                <Row gap={10} style={{ marginTop: 14 }}>
+                  <Button title="ادفع الآن" kind="primary" style={{ flex: 1 }} onPress={onPay} />
+                  <Button title="تفاصيل الطلب" kind="secondary" style={{ flex: 1 }} onPress={() => onOpen(x.orderId)} />
+                </Row>
               </Card>
             </View>
           ))}
