@@ -50,6 +50,12 @@
         {
           "faceIDPermission": "نستخدم Face ID لتأكيد عمليات الشراء والسداد."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
       ]
     ]
   }

@@ -9,6 +9,7 @@ import { fmt, dateAr } from '../src/format';
 import { isDone, remaining, applyHardship, MAX_GRACES, RECENT_ORDERS } from '../src/domain/orders';
 import { confirmWithDevice } from '../src/auth';
 import { ROWDIR, TALIGN, WDIR, tr } from '../src/i18n';
+import { canAskGrace, graceLimit, isEnforced } from '../src/domain/orders';
 
 const REASONS = [
   ['briefcase', 'فقدان عمل أو دخل'],
@@ -29,9 +30,10 @@ export default function Hardship() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const { order: preselect } = useLocalSearchParams();
   const fixed = typeof preselect === 'string';
-  const { state, today, hardship, risk } = useStore();
+  const { state, today, now, hardship, risk } = useStore();
   const active = state.orders.filter((o) => !isDone(o));
-  const [orderId, setOrderId] = useState(typeof preselect === 'string' ? preselect : active[0]?.id);
+  const allowed = (o) => canAskGrace(o) && !isEnforced(o, now);
+  const [orderId, setOrderId] = useState(typeof preselect === 'string' ? preselect : (active.find(allowed) || active[0])?.id);
   const [reason, setReason] = useState(REASONS[0][1]);
   const [other, setOther] = useState('');
   const isOther = reason === 'سبب آخر';
@@ -44,7 +46,7 @@ export default function Hardship() {
   const unpaid = order ? order.installments.map((inst, i) => ({ inst, next: preview.installments[i] })).filter((x) => !x.inst.paid) : [];
 
   const submit = async () => {
-    if (!order || !canSend) return;
+    if (!order || !canSend || !allowed(order)) return;
     if (!(await confirmWithDevice('تأكيد طلب مهلة شهر'))) return;
     hardship(order.id, finalReason);
     setOther('');
@@ -103,13 +105,18 @@ export default function Hardship() {
             {(fixed ? [order] : active).map((o) => (
               <Choice key={o.id} on={o.id === order.id} onPress={() => setOrderId(o.id)}>
                 {(on) => (
-                  <Row style={{ justifyContent: 'space-between' }}>
-                    <Row gap={8}>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.white : C.blue} />
-                      <T w="s" color={on ? C.white : C.ink}>{o.merchant}</T>
+                  <View style={{ gap: 2 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Row gap={8}>
+                        <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.white : C.blue} />
+                        <T w="s" color={on ? C.white : C.ink}>{o.merchant}</T>
+                      </Row>
+                      <T size={14} color={on ? C.onBlue : C.mut}>المتبقي {fmt(remaining(o))}</T>
                     </Row>
-                    <T size={14} color={on ? C.onBlue : C.mut}>المتبقي {fmt(remaining(o))}</T>
-                  </Row>
+                    <T size={12} color={on ? C.onBlue : allowed(o) ? C.mut : C.bad}>
+                      {isEnforced(o, now) ? 'طُبّق السند لأمر: لا يمكن طلب مهلة' : `المهل المستخدمة ${o.hardship?.length || 0} من ${graceLimit(o)}`}
+                    </T>
+                  </View>
                 )}
               </Choice>
             ))}
@@ -194,7 +201,9 @@ export default function Hardship() {
             );
           })()}
           <RankNotice short />
-          <Button title="إرسال طلب مهلة شهر" onPress={submit} disabled={!canSend} />
+          {allowed(order)
+            ? <Button title="إرسال طلب مهلة شهر" onPress={submit} disabled={!canSend} />
+            : <T w="s" color={C.bad} center>{isEnforced(order, now) ? 'طُبّق السند لأمر على هذا الطلب، ولا يمكن طلب مهلة له' : `استخدمت المهلة المتاحة لهذا الطلب (${graceLimit(order)} من ${graceLimit(order)})`}</T>}
         </>
       )}
     </Screen>

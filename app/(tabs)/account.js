@@ -199,6 +199,7 @@ export default function Account() {
         </Row>
         <T size={13} color={C.mut}>تاريخ التطبيق الآن: {dateAr(today)}{state.offsetDays ? ` (محاكاة +${state.offsetDays} يومًا)` : ''}</T>
         <Row>
+          <Button title="مرور يوم" kind="secondary" onPress={() => advance(1)} style={{ flex: 1, minHeight: 44 }} />
           <Button title="مرور شهر" onPress={() => advance(31)} style={{ flex: 1, minHeight: 44 }} />
           <Button title="العودة لليوم" kind="light" onPress={() => advance(0)} style={{ flex: 1, minHeight: 44 }} />
         </Row>

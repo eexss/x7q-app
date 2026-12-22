@@ -70,6 +70,8 @@ export function StoreProvider({ children }) {
 
     const today = todayYmd();
     return {
+      // `now` is the current moment, moved by the test tools' simulated days like `today`.
+      now: Date.now() + (state.offsetDays || 0) * 864e5,
       state, loaded, unlocked, today, stamp,
       risk: riskStatus(state.orders, today),
       limits: effectiveLimits(state.orders, today, state.trustBonus || 0),

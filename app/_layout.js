@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../src/store';
+import { useReminders } from '../src/reminders';
 import { C } from '../src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -29,6 +30,7 @@ export default function RootLayout() {
 // Re-renders with the store, so a language or theme change reaches the navigator too.
 function Nav() {
   const { themeName, state } = useStore();
+  useReminders(state); // phone reminders before each payment is due
   return (
     <>
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />

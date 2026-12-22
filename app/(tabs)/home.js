@@ -19,10 +19,12 @@ import { MiniRing } from '../../src/components/Charts';
 import { confirmWithDevice } from '../../src/auth';
 import { toneColor } from '../../src/theme';
 import { limitTone, dueWithin, payTone } from '../../src/domain/features';
+import { DueBanner, DueTag, isLateStage } from '../../src/components/DueNotice';
+import { dueInfo, isEnforced } from '../../src/domain/orders';
 
 export default function Home() {
   const router = useRouter();
-  const { state, today, risk, limits, trust } = useStore();
+  const { state, today, now, risk, limits, trust } = useStore();
   // Counts how often Home lost focus; the cards close when it changes.
   const [leftHome, setLeftHome] = useState(0);
   // Bumped when Home is left and again when it comes back, so the carousel also finds its place after being hidden.
@@ -60,16 +62,7 @@ export default function Home() {
       )}
 
       <RiskBanner risk={risk} compact />
-      {overdue.length > 0 && !risk.restricted && (
-        <Pressable onPress={() => router.push(`/hardship?order=${overdue[0].order.id}`)}>
-          <Card style={{ backgroundColor: C.badSoft }}>
-            <Row>
-              <Ionicons name="alert-circle" size={22} color={C.bad} />
-              <T w="s" color={C.bad} style={{ flex: 1 }}>عليك {overdue.length} قسط متأخر — لا غرامات، وإن تعسّرت اضغط هنا لطلب مهلة شهر</T>
-            </Row>
-          </Card>
-        </Pressable>
-      )}
+      <DueBanner orders={state.orders} now={now} />
 
       <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Card tone="blue" style={{ backgroundColor: C.homeCard }}>
@@ -142,7 +135,7 @@ export default function Home() {
 
 // Two choices in one rounded track. A blue pill slides to the one you tap, like a segmented control.
 // "Pay now" opens the pay page; "Purchase details" opens a short summary inside the card.
-function PillPair({ value, onChange, options, style }) {
+function PillPair({ value, onChange, options, style, alert }) {
   const [w, setW] = useState(0);
   const pos = useRef(new Animated.Value(0)).current;
   const k = options.findIndex((o) => o[0] === value);
@@ -156,7 +149,7 @@ function PillPair({ value, onChange, options, style }) {
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ backgroundColor: track, borderRadius: 28, padding: 4 }, style]}>
       {w > 0 && (
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: half, borderRadius: 24, backgroundColor: C.fill, transform: [{ translateX: pos }] }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: half, borderRadius: 24, backgroundColor: alert && value === 'pay' ? C.bad : C.fill, transform: [{ translateX: pos }] }} />
       )}
       <Row gap={0}>
         {options.map(([key, label]) => {
@@ -164,7 +157,7 @@ function PillPair({ value, onChange, options, style }) {
           return (
             <Pressable key={key} onPress={() => onChange(key)} accessibilityRole="button" accessibilityState={{ selected: on }}
               style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' }}>
-              <T w={on ? 'b' : 's'} size={16} color={on ? '#FFFFFF' : C.mut} exact>{label}</T>
+              <T w={on ? 'b' : 's'} size={16} color={on ? '#FFFFFF' : alert && key === 'pay' ? C.bad : C.mut} exact>{label}</T>
             </Pressable>
           );
         })}
@@ -251,9 +244,13 @@ const METHOD_LOOK = {
 };
 
 // Pay right here: pick one of your cards, then the pay button asks for Face ID. No new page opens.
-function InlinePay({ x }) {
+function InlinePay({ x, order }) {
   const router = useRouter();
-  const { state, pay, setDefaultMethod } = useStore();
+  const { state, now, pay, setDefaultMethod } = useStore();
+  const enforced = isEnforced(order, now);
+  const late = enforced || dueInfo(x, now).stage === 'late';
+  // Once the note applies, installments stop: the whole rest of the purchase is paid at once.
+  const amount = enforced ? remaining(order) : x.amount;
   const cards = [
     ...state.methods.map((m) => ({ id: m.id, type: m.type, last4: m.last4 })),
     ...(state.card?.issued && !state.card.frozen ? [{ id: 'plcard', type: 'plcard', last4: state.card.last4 }] : []),
@@ -262,17 +259,17 @@ function InlinePay({ x }) {
   if (!cards.some((c) => c.type === 'applepay')) cards.push({ id: 'applepay', type: 'applepay', last4: '' });
   const [method, setMethod] = useState(state.defaultMethod || cards[0]?.id);
   const [busy, setBusy] = useState(false);
-  if (!x.isNext) {
+  if (!x.isNext && !enforced) {
     return <T size={13} color={C.onBlue} style={{ marginTop: 12 }}>تُدفع بعد سداد الدفعة التي قبلها</T>;
   }
   const doPay = async () => {
     setBusy(true);
-    const ok = await confirmWithDevice(`تأكيد سداد ${fmt(x.amount)}`); // Face ID on the phone
+    const ok = await confirmWithDevice(`تأكيد سداد ${fmt(amount)}`); // Face ID on the phone
     setBusy(false);
     if (!ok) return;
     if (state.methods.some((m) => m.id === method) && method !== state.defaultMethod) setDefaultMethod(method);
-    pay(x.orderId, false);
-    router.push(`/order/${x.orderId}?paid=${x.amount}`);
+    pay(x.orderId, enforced);
+    router.push(`/order/${x.orderId}?paid=${amount}`);
   };
   return (
     <View style={{ gap: 12 }}>
@@ -297,7 +294,8 @@ function InlinePay({ x }) {
           );
         })}
       </View>
-      <Button title={method === 'applepay' ? `ادفع ${fmt(x.amount)} بـ Apple Pay` : `ادفع ${fmt(x.amount)}`} kind="primary" loading={busy} onPress={doPay} />
+      {enforced && <T size={13} color={C.bad}>طُبّق السند لأمر: توقف التقسيط، والمطلوب كامل المتبقي دفعة واحدة.</T>}
+      <Button title={enforced ? `سداد كامل المتبقي ${fmt(amount)}` : method === 'applepay' ? `ادفع ${fmt(amount)} بـ Apple Pay` : `ادفع ${fmt(amount)}`} kind={late ? 'danger' : 'primary'} loading={busy} onPress={doPay} />
       <T size={12} color={C.onBlue} center>تأكيد الدفع ببصمة الوجه · دفع تجريبي لا تُخصم فيه أموال</T>
     </View>
   );
@@ -306,15 +304,23 @@ function InlinePay({ x }) {
 // One coming installment as a card: the amount, date and the two-choice pill.
 // Its panel is drawn under the carousel (see below), so opening it never changes the carousel's own height.
 function UpcomingCard({ x, items, choice, joined, onChoose }) {
+  const { now, state } = useStore();
+  const order = state.orders.find((o) => o.id === x.orderId);
+  const info = order && isEnforced(order, now) ? { stage: 'enforced' } : dueInfo(x, now);
+  const late = isLateStage(info.stage);
   return (
     <Card tone="blue" style={[{ gap: 2, borderRadius: 26, borderBottomLeftRadius: joined ? 0 : 26, borderBottomRightRadius: joined ? 0 : 26, padding: 22, marginHorizontal: 0 }, joined && { shadowOpacity: 0, elevation: 0 }]}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T color={C.onBlue} size={14}>{x.isNext && x === items[0] ? 'القسط القادم' : `الدفعة ${x.k + 1} من ${x.n}`}</T>
         <T color={C.onBlue} size={13}>{items.indexOf(x) + 1} / {items.length}</T>
       </Row>
-      <T w="b" size={38} color={C.white}>{fmt(x.amount)}</T>
+      <Row gap={8}>
+        {late && <Ionicons name="alert-circle" size={26} color={C.bad} />}
+        <T w="b" size={38} color={late ? C.bad : C.white}>{fmt(x.amount)}</T>
+      </Row>
       <T color={C.onBlue}>{dateAr(x.due)} · {x.merchant}</T>
-      <PillPair style={{ marginTop: 14 }} value={choice.mode} onChange={onChoose}
+      <View style={{ marginTop: 6 }}><DueTag info={info} /></View>
+      <PillPair style={{ marginTop: 14 }} value={choice.mode} onChange={onChoose} alert={late}
         options={[['details', 'تفاصيل الطلب'], ['pay', 'ادفع الآن']]} />
     </Card>
   );
@@ -375,7 +381,7 @@ function UpcomingCarousel({ items, orders, today, reset, onOpen }) {
               <Card tone="blue" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0, borderRadius: 26, paddingTop: 0, paddingHorizontal: 22, paddingBottom: 22, gap: 0, shadowOpacity: 0, elevation: 0 }}>
                 {mode === 'details'
                   ? <BriefDetails order={order} today={today} onOpen={() => onOpen(x.orderId)} />
-                  : <InlinePay x={x} />}
+                  : <InlinePay x={x} order={order} />}
               </Card>
             );
           }} />

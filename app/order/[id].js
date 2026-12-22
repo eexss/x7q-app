@@ -14,6 +14,8 @@ import { orderTag } from '../../src/components/OrderCard';
 import { MiniRing } from '../../src/components/Charts';
 import { toneColor } from '../../src/theme';
 import { payTone, EARLY_DAYS } from '../../src/domain/features';
+import { DueBanner } from '../../src/components/DueNotice';
+import { dueInfo, isEnforced } from '../../src/domain/orders';
 
 // Colour per installment state: green paid, amber due today, red late, blue upcoming.
 const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
@@ -21,7 +23,7 @@ const DOT = { paid: C.ok, due: C.warn, overdue: C.bad, upcoming: C.blue };
 export default function OrderDetail() {
   const { id, paid: justPaid } = useLocalSearchParams();
   const router = useRouter();
-  const { state, today, pay } = useStore();
+  const { state, today, now, pay } = useStore();
   const [busy, setBusy] = useState(false);
   // Arriving from a payment on Home: show that it went through.
   const [paidMsg, setPaidMsg] = useState(justPaid ? `تم سداد ${fmt(Number(justPaid))} (دفع تجريبي)` : '');
@@ -40,6 +42,8 @@ export default function OrderDetail() {
   const left = remaining(order);
   const paid = round2(order.grand - left);
   const next = order.installments.find((i) => !i.paid);
+  const enforced = isEnforced(order, now);
+  const late = enforced || (next && dueInfo(next, now).stage === 'late');
   // The installment just paid, if it was paid early enough to count twice on the trust ladder.
   const lastPaid = [...order.installments].reverse().find((i) => i.paid);
   const earlyNote = lastPaid && lastPaid.paidAt && Math.round((Date.parse(lastPaid.due) - Date.parse(String(lastPaid.paidAt).slice(0, 10))) / 864e5) >= EARLY_DAYS
@@ -89,10 +93,12 @@ export default function OrderDetail() {
           {justPaid && earlyNote ? <T size={13} color={C.ok}>{earlyNote}</T> : null}
         </View>
       )}
+      {!paidMsg && <DueBanner orders={[order]} now={now} />}
       {next && (
         <View style={{ gap: 8 }}>
-          <Button title={`ادفع القسط التالي ${fmt(next.amount)}`} onPress={() => doPay(false)} loading={busy} />
-          {left > next.amount && <Button title={`سداد كامل المتبقي ${fmt(left)}`} kind="secondary" onPress={() => doPay(true)} disabled={busy} />}
+          {/* Once the note applies, installments stop and only the whole rest can be paid. */}
+          {!enforced && <Button title={`ادفع القسط التالي ${fmt(next.amount)}`} kind={late ? 'danger' : 'primary'} onPress={() => doPay(false)} loading={busy} />}
+          {(enforced || left > next.amount) && <Button title={`سداد كامل المتبقي ${fmt(left)}`} kind={enforced ? 'danger' : 'secondary'} onPress={() => doPay(true)} disabled={busy} loading={enforced && busy} />}
           <T size={12} color={C.mut} center>دفع تجريبي — لا تُخصم أي أموال</T>
         </View>
       )}

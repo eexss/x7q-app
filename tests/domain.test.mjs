@@ -173,3 +173,49 @@ test('amounts carry the Saudi riyal sign (U+20C1)', () => {
   assert.equal(fmt(14530.2), '14,530.20 \u20C1');
   assert.equal(fmt(0), '0 \u20C1');
 });
+
+import { dueInfo, isEnforced, NOTE_GRACE_DAYS, REMIND_DAYS, LATE_AFTER_HOURS } from '../src/domain/orders.js';
+const at = (ymd, h = 12, min = 0) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d, h, min).getTime(); };
+
+test('due reminders at 5, 2 and 1 days; late an hour after the due day ends; note after a 3-day grace', () => {
+  assert.deepEqual(REMIND_DAYS, [5, 2, 1]);
+  assert.equal(LATE_AFTER_HOURS, 1);
+  assert.equal(NOTE_GRACE_DAYS, 3);
+  const inst = { due: '2027-01-22', amount: 100, paid: false };
+  assert.equal(dueInfo(inst, at('2027-01-10')).stage, 'upcoming');
+  assert.equal(dueInfo(inst, at('2027-01-10')).daysLeft, 12);
+  assert.equal(dueInfo(inst, at('2027-01-17')).stage, 'remind5');
+  assert.equal(dueInfo(inst, at('2027-01-20')).stage, 'remind2');
+  assert.equal(dueInfo(inst, at('2027-01-21')).stage, 'remind1');
+  assert.equal(dueInfo(inst, at('2027-01-22')).stage, 'due');           // the due day itself
+  assert.equal(dueInfo(inst, at('2027-01-23', 0, 30)).stage, 'due');    // within the hour after the day ends
+  const late = dueInfo(inst, at('2027-01-23', 2));
+  assert.equal(late.stage, 'late');
+  assert.equal(new Date(late.noteAt).getDate(), 26);                   // midnight, 3 full days after the due day ends
+  assert.equal(dueInfo(inst, at('2027-01-25', 23)).stage, 'late');
+  assert.equal(dueInfo(inst, at('2027-01-26', 1)).stage, 'enforced');
+  assert.equal(dueInfo({ ...inst, paid: true }, at('2027-02-01')).stage, 'paid');
+});
+
+test('the note applies to the whole purchase only after the grace, and a grace request moves the dates', () => {
+  let o = createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-12-22' }); // next due 2027-01-22
+  assert.equal(isEnforced(o, at('2027-01-24')), false);
+  assert.equal(isEnforced(o, at('2027-01-27')), true);
+  o = applyHardship(o, '2027-01-24', 'x');                              // asked for a grace in time
+  assert.equal(isEnforced(o, at('2027-01-27')), false);
+  assert.equal(isEnforced(payAll(createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-12-22' }), '2027-01-01'), at('2027-03-01')), false);
+});
+
+import { graceLimit, canAskGrace } from '../src/domain/orders.js';
+test('a grace can be asked once per purchase, twice on a 12-month plan', () => {
+  const o4 = createOrder({ merchant: 'M', items: [], total: 400, planId: 'p4', now: '2026-12-22' });
+  const o12 = createOrder({ merchant: 'M', items: [], total: 4000, planId: 'p12', now: '2026-12-22' });
+  assert.equal(graceLimit(o4), 1);
+  assert.equal(graceLimit(o12), 2);
+  assert.equal(canAskGrace(o4), true);
+  const g4 = applyHardship(o4, '2027-01-20');
+  assert.equal(canAskGrace(g4), false);
+  const g12 = applyHardship(o12, '2027-01-20');
+  assert.equal(canAskGrace(g12), true);
+  assert.equal(canAskGrace(applyHardship(g12, '2027-03-20')), false);
+});

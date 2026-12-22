@@ -16,6 +16,8 @@ import { orderTag } from '../src/components/OrderCard';
 import { MiniRing } from '../src/components/Charts';
 import { toneColor } from '../src/theme';
 import { payTone } from '../src/domain/features';
+import { DueBanner } from '../src/components/DueNotice';
+import { isEnforced } from '../src/domain/orders';
 
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
 
@@ -118,7 +120,7 @@ function Item({ order, inst, today, open, onToggle, onPay, onOpen }) {
 
 export default function Pay() {
   const router = useRouter();
-  const { state, today, pay } = useStore();
+  const { state, today, now, pay } = useStore();
   const [tab, setTab] = useState('active');
   const [range, setRange] = useState('d7');
   const [open, setOpen] = useState(null);
@@ -146,8 +148,10 @@ export default function Pay() {
     setPaidMsg(`تم سداد ${fmt(total)} (دفع تجريبي)`);
   };
   const doPay = async (order, amount) => {
+    const all = isEnforced(order, now); // after the note: the whole rest at once
+    if (all) amount = remaining(order);
     if (!(await confirmWithDevice(`تأكيد سداد ${fmt(amount)}`))) return;
-    pay(order.id, false);
+    pay(order.id, all);
     setPaidMsg(`تم سداد ${fmt(amount)} لـ ${order.merchant} (دفع تجريبي)`);
   };
   const toggle = (key) => setOpen((o) => (o === key ? null : key));
@@ -165,6 +169,7 @@ export default function Pay() {
         </Row>
       )}
 
+      {tab === 'active' && <DueBanner orders={state.orders} now={now} />}
       {tab === 'active' ? (
         <>
           {nearest ? (
