@@ -1,0 +1,9 @@
+# A one-second check that GitHub Actions can start jobs on this account at all (Linux, free).
+name: Ping
+on:
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Actions can run jobs on this account"
