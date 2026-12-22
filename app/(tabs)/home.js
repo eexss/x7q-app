@@ -159,7 +159,7 @@ function PillPair({ value, onChange, options, style }) {
           return (
             <Pressable key={key} onPress={() => onChange(key)} accessibilityRole="button" accessibilityState={{ selected: on }}
               style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' }}>
-              <T w={on ? 'b' : 's'} size={16} color={on ? '#FFFFFF' : C.mut}>{label}</T>
+              <T w={on ? 'b' : 's'} size={16} color={on ? '#FFFFFF' : C.mut} exact>{label}</T>
             </Pressable>
           );
         })}

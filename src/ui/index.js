@@ -25,9 +25,10 @@ function withRiyal(node, bold) {
 }
 
 // Text follows the app language: right-to-left Arabic or left-to-right English.
-export function T({ w = 'r', size = 16, color, center, style, children, ...rest }) {
+// `exact` keeps the given color even inside a top card (used for white text on a blue fill).
+export function T({ w = 'r', size = 16, color, center, style, children, exact, ...rest }) {
   useLang();
-  if (useContext(HeroCtx)) color = heroColor(color);
+  if (useContext(HeroCtx) && !exact) color = heroColor(color);
   return (
     <Text
       {...rest}
