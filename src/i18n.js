@@ -60,6 +60,7 @@ const EN = {
   'أقساط متبقية': 'Installments left', 'التالي {x}': 'next {x}', '{x} · التالي {x}': '{x} · next {x}', '{x} من {x}': '{x} of {x}',
   'ادفع من': 'Pay from', 'ادفع ببصمة الوجه': 'Pay with Face ID', 'ادفع {x} ببصمة الوجه': 'Pay {x} with Face ID', 'المتبقي على هذا الطلب {x}': 'Left on this purchase {x}', 'اكتمل سداد هذا الطلب': 'This purchase is fully paid', 'دفعت مبكرًا: يُحسب هذا القسط مرتين في سلّم الثقة': 'Paid early: this installment counts twice on the trust ladder', 'ادفع مبكرًا لتترقّى أسرع: القسط المدفوع قبل موعده بثلاثة أيام يُحسب مرتين': 'Pay early to rank up faster: an installment paid 3 days before its date counts twice',
   'اختر البطاقة': 'Choose a card', 'تأكيد الدفع ببصمة الوجه · دفع تجريبي لا تُخصم فيه أموال': 'Confirmed with Face ID · test payment, no money is taken',
+  'ادفع {x} بـ Apple Pay': 'Pay {x} with Apple Pay',
   'المتبقي عليك {x}': 'You owe {x}', 'الدفعات': 'Payments', 'الطلبات': 'Purchases', 'مستحق الآن': 'Due now', 'لا شيء مستحق اليوم': 'Nothing due today',
   'متأخر {x} يوم': '{x} days late', 'مستحق اليوم': 'Due today', '{x} يوم متبقي': '{x} days left', 'الحالية': 'Current', 'المكتملة': 'Completed',
   'لا توجد مشتريات حالية': 'No current purchases', 'لا توجد مشتريات مكتملة بعد': 'No completed purchases yet', 'تسوّق الآن': 'Shop now',
